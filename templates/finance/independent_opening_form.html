@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}الأرصدة المستقلة الافتتاحية | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">إعداد مستقل</p><h1>الأرصدة المستقلة الافتتاحية</h1></div></section>
+<section class="panel"><form method="post">{% csrf_token %}{{ form.as_p }}<div class="form-actions"><button class="button button-primary" type="submit">حفظ الأرصدة</button><a class="button button-quiet" href="{% url 'finance:dashboard' %}">إلغاء</a></div></form></section>
+{% endblock %}

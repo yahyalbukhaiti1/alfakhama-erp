@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}تفاصيل الإصلاح | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f3f6fa;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 35px;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        h1 {
+            margin: 0 0 30px;
+            text-align: center;
+            color: #176b55;
+            font-size: 30px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .field {
+            padding: 20px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 10px;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .value {
+            font-size: 19px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .amount {
+            color: #176b55;
+            font-size: 24px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            text-align: center;
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-back {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 550px) {
+            .container {
+                padding: 20px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <h1>🔧 تفاصيل الإصلاح</h1>
+
+    <div class="details">
+
+        <div class="field full">
+            <span class="label">📱 اسم الجوال والعطل</span>
+
+            <div class="value">
+                {{ repair.device_model }} - {{ repair.problem }}
+            </div>
+        </div>
+
+        <div class="field full">
+            <span class="label">💰 أجرة العمل</span>
+
+            <div class="value amount">
+                {{ repair.labor_charge|floatformat:2 }}
+            </div>
+        </div>
+
+    </div>
+
+    <div style="background:#fff;border:1px solid #e6ecea;border-radius:12px;padding:18px;margin:18px 0;direction:rtl">
+        <h3 style="margin:0 0 12px;color:#087f5b">قطع الغيار المستخدمة (من مخزون الإكسسوارات)</h3>
+        <form method="post" action="{% url 'repairs:add_part' repair.pk %}" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            {% csrf_token %}
+            <select name="accessory_id" required style="flex:2;min-width:200px;padding:9px;border:1px solid #cfd9d5;border-radius:8px">
+                <option value="">اختر قطعة من المخزون...</option>
+                {% for a in accessories %}
+                <option value="{{ a.pk }}">{{ a.name }} (المتاح: {{ a.quantity }} | التكلفة: {{ a.buy_price|floatformat:2 }})</option>
+                {% endfor %}
+            </select>
+            <input type="number" name="quantity" min="1" value="1" required style="width:90px;padding:9px;border:1px solid #cfd9d5;border-radius:8px">
+            <button type="submit" style="background:#087f5b;color:#fff;border:none;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600">خصم وإضافة</button>
+        </form>
+        {% if parts %}
+        <table style="width:100%;border-collapse:collapse;font-size:14px">
+            <thead>
+                <tr style="background:#f7faf9">
+                    <th style="padding:8px;text-align:right;border-bottom:1px solid #edf2f0">القطعة</th>
+                    <th style="padding:8px;text-align:right;border-bottom:1px solid #edf2f0">الكمية</th>
+                    <th style="padding:8px;text-align:right;border-bottom:1px solid #edf2f0">التكلفة</th>
+                    <th style="padding:8px;text-align:right;border-bottom:1px solid #edf2f0">الإجمالي</th>
+                    <th style="padding:8px;text-align:right;border-bottom:1px solid #edf2f0">الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in parts %}
+                <tr>
+                    <td style="padding:8px;border-bottom:1px solid #edf2f0">{{ p.accessory.name }}</td>
+                    <td style="padding:8px;border-bottom:1px solid #edf2f0">{{ p.quantity }}</td>
+                    <td style="padding:8px;border-bottom:1px solid #edf2f0">{{ p.unit_cost|floatformat:2 }}</td>
+                    <td style="padding:8px;border-bottom:1px solid #edf2f0">{{ p.total_cost|floatformat:2 }}</td>
+                    <td style="padding:8px;border-bottom:1px solid #edf2f0">
+                        {% if p.is_returned %}
+                        <span style="color:#667">مُرجعة</span>
+                        {% else %}
+                        <form method="post" action="{% url 'repairs:return_part' repair.pk p.pk %}" style="display:inline">
+                            {% csrf_token %}
+                            <button type="submit" style="background:#ffe3e3;color:#c92a2a;border:none;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px">إرجاع للمخزون</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:#667;font-size:14px;margin:0">لا توجد قطع غيار مسحوبة من المخزون لهذا الأمر.</p>
+        {% endif %}
+    </div>
+
+    <div class="buttons">
+
+        <a href="{% url 'repairs:update' repair.pk %}"
+           class="btn btn-edit">
+            ✏️ تعديل
+        </a>
+
+        <a href="{% url 'repairs:list' %}"
+           class="btn btn-back">
+            ↩️ العودة للإصلاحات
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

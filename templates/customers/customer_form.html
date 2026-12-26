@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}تعديل عميل{% else %}إضافة عميل{% endif %} - الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+.form-card{max-width:640px;margin:0 auto;background:#fff;padding:26px;border-radius:14px;border:1px solid #e6ecea}
+.form-card h1{margin:0 0 18px;font-size:21px;color:#087f5b}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-weight:600;margin-bottom:6px;font-size:14px;color:#2c3a35}
+.fld input,.fld textarea{width:100%;padding:10px 12px;border:1px solid #cfd9d5;border-radius:8px;font-size:14px;box-sizing:border-box}
+.fld .err{color:#c92a2a;font-size:13px;margin-top:4px}
+.form-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn-c{padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:600;text-decoration:none}
+.btn-green{background:#087f5b;color:#fff}
+.btn-light{background:#edf2f0;color:#1f2d29}
+</style>{% endblock %}
+{% block content %}
+<div class="form-card" dir="rtl">
+  <h1>{% if is_edit %}تعديل بيانات العميل{% else %}إضافة عميل جديد{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="fld">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<div class="err">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button type="submit" class="btn-c btn-green">{% if is_edit %}حفظ التعديلات{% else %}حفظ العميل{% endif %}</button>
+      <a href="{% if is_edit %}{% url 'customers:detail' customer.pk %}{% else %}{% url 'customers:list' %}{% endif %}" class="btn-c btn-light">إلغاء</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

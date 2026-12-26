@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}توزيع الأرباح واستخدامها | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">إدارة الأرباح</p>
+        <h1>توزيع الأرباح واستخدامها</h1>
+        <p>يسجل كل استخدام مرة واحدة. التحويل لرأس المال لا ينشئ ربحًا أو مصروفًا ولا يخصم النقدية.</p>
+    </div>
+</section>
+<section class="stats-grid">
+    <article class="stat-card"><span class="stat-label">أرباح الجوالات المتاحة</span><strong class="stat-value">{{ state.phone_profit|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">أرباح الإكسسوارات المتاحة</span><strong class="stat-value">{{ state.accessory_profit|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">أرباح الصيانة المتاحة</span><strong class="stat-value">{{ state.maintenance_profit|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">أرباح البرمجة المتاحة</span><strong class="stat-value">{{ state.software_profit|floatformat:2 }}</strong></article>
+    <article class="stat-card" style="--stat-color:var(--gold)"><span class="stat-label">إجمالي الأرباح المتاحة</span><strong class="stat-value">{{ state.profit_available|floatformat:2 }}</strong></article>
+</section>
+<section class="panel finance-form-panel">
+    <form method="post" action="{% url 'finance:profit_distribution_create' %}">
+        {% csrf_token %}
+        {{ form.request_id }}
+        {{ form.non_field_errors }}
+        <div class="form-row"><label for="id_source">{{ form.source.label }}</label>{{ form.source }}{{ form.source.errors }}</div>
+        <div class="form-row"><label for="id_amount">{{ form.amount.label }}</label>{{ form.amount }}{{ form.amount.errors }}</div>
+        <div class="form-row"><label for="id_destination">{{ form.destination.label }}</label>{{ form.destination }}{{ form.destination.errors }}</div>
+        <div class="form-row"><label for="id_reason">{{ form.reason.label }}</label>{{ form.reason }}{{ form.reason.errors }}</div>
+        <div class="form-row"><label for="id_occurred_at">{{ form.occurred_at.label }}</label>{{ form.occurred_at }}{{ form.occurred_at.errors }}</div>
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">حفظ العملية</button>
+            <a class="button button-quiet" href="{% url 'finance:dashboard' %}">إلغاء</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

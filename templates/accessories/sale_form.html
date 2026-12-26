@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .header {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+            color: #0a2621;
+        }
+
+        .header p {
+            margin-top: 8px;
+            color: #6b7280;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #176b55;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+        }
+
+        .error {
+            margin-top: 6px;
+            color: #9b2c2c;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .form-errors {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #166534;
+            font-weight: bold;
+        }
+
+        .price-note {
+            margin-top: 6px;
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .remaining-box {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #176b55;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-cancel {
+            background: #e5e7eb;
+            color: #374151;
+            flex: 1;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <div class="card">
+
+        <div class="header">
+
+            <h1>
+                🎧 {{ title }}
+            </h1>
+
+            <p>
+                تسجيل عملية بيع إكسسوار
+            </p>
+
+        </div>
+
+
+        {% if form.non_field_errors %}
+
+            <div class="form-errors">
+
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <form method="post">
+
+            {% csrf_token %}
+
+
+            <!-- الإكسسوار -->
+
+            <div class="form-group">
+
+                <label for="{{ form.accessory.id_for_label }}">
+                    {{ form.accessory.label }}
+                </label>
+
+                {{ form.accessory }}
+
+                {% for error in form.accessory.errors %}
+
+                    <div class="error">
+                        {{ error }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- الكمية -->
+
+            <div class="form-group">
+
+                <label for="{{ form.quantity.id_for_label }}">
+                    {{ form.quantity.label }}
+                </label>
+
+                {{ form.quantity }}
+
+                <div class="price-note">
+                    أدخل عدد القطع التي تريد بيعها.
+                </div>
+
+                {% for error in form.quantity.errors %}
+
+                    <div class="error">
+                        {{ error }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- سعر البيع -->
+
+            <div class="form-group">
+
+                <label for="{{ form.unit_sale_price.id_for_label }}">
+                    {{ form.unit_sale_price.label }}
+                </label>
+
+                {{ form.unit_sale_price }}
+
+                <div class="price-note">
+                    يمكنك تعديل سعر البيع قبل إتمام العملية.
+                </div>
+
+                {% for error in form.unit_sale_price.errors %}
+
+                    <div class="error">
+                        {{ error }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- طريقة الدفع -->
+
+            <div class="form-group">
+
+                <label for="{{ form.payment_method.id_for_label }}">
+                    {{ form.payment_method.label }}
+                </label>
+
+                {{ form.payment_method }}
+
+                {% for error in form.payment_method.errors %}
+
+                    <div class="error">
+                        {{ error }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- المبلغ المدفوع -->
+
+            <div class="form-group">
+
+                <label for="{{ form.paid_amount.id_for_label }}">
+                    {{ form.paid_amount.label }}
+                </label>
+
+                {{ form.paid_amount }}
+
+                <div class="price-note">
+                    في حالة البيع نقدًا سيتم اعتبار كامل المبلغ مدفوعًا تلقائيًا.
+                </div>
+
+                {% for error in form.paid_amount.errors %}
+
+                    <div class="error">
+                        {{ error }}
+                    </div>
+
+                {% endfor %}
+
+                <div class="remaining-box">
+                    💳 المبلغ المتبقي سيُحسب تلقائيًا بعد إتمام البيع.
+                </div>
+
+            </div>
+
+
+            <div class="info-box">
+                💡 سيتم خصم الكمية من مخزون الإكسسوارات وحساب الربح والمتبقي دون إنشاء فاتورة جوالات.
+            </div>
+
+
+            <div class="buttons">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    💰 تأكيد بيع الإكسسوار
+                </button>
+
+                <a
+                    href="{% url 'accessories:list' %}"
+                    class="btn btn-cancel"
+                >
+                    إلغاء
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

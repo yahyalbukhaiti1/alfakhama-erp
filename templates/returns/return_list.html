@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+{% block title %}المرتجعات | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.06);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #0a2621;
+        }
+
+        .header p {
+            margin: 7px 0 0;
+            color: #6b7280;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #176b55;
+            color: white;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+        .stat-title {
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #0a2621;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #176b55;
+            color: white;
+            padding: 13px;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: center;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-product {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-accessory {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 13px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th,
+            td {
+                padding: 8px 5px;
+            }
+
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <div class="card">
+
+        <div class="header">
+
+            <div>
+
+                <h1>↩️ المرتجعات</h1>
+
+                <p>
+                    إدارة عمليات إرجاع الجوالات والإكسسوارات
+                </p>
+
+            </div>
+
+            <a
+                href="{% url 'returns:create' %}"
+                class="btn btn-primary"
+            >
+                ➕ إضافة مرتجع
+            </a>
+
+        </div>
+
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <div class="stats">
+
+            <div class="stat">
+
+                <div class="stat-title">
+                    عدد عمليات المرتجع
+                </div>
+
+                <div class="stat-value">
+                    {{ total_count }}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-title">
+                    إجمالي الكميات المرتجعة
+                </div>
+
+                <div class="stat-value">
+                    {{ total_quantity }}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-title">
+                    إجمالي قيمة المرتجعات
+                </div>
+
+                <div class="stat-value">
+                    {{ total_returns }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div style="overflow-x:auto;">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>التاريخ</th>
+                        <th>الفاتورة</th>
+                        <th>النوع</th>
+                        <th>المنتج</th>
+                        <th>الكمية</th>
+                        <th>سعر الوحدة</th>
+                        <th>الإجمالي</th>
+                        <th>السبب</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for item in returns %}
+
+                    <tr>
+
+                        <td>
+                            {{ item.created_at|date:"Y-m-d H:i" }}
+                        </td>
+
+                        <td>
+                            {% if item.invoice %}
+                                #{{ item.invoice.invoice_number }}
+                            {% elif item.accessory_sale %}
+                                بيع إكسسوار #{{ item.accessory_sale.pk }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            {% if item.return_type == 'product' %}
+
+                                <span class="badge badge-product">
+                                    📱 جوال
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-accessory">
+                                    🎧 إكسسوار
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if item.product %}
+
+                                {{ item.product.name }}
+
+                            {% elif item.accessory %}
+
+                                {{ item.accessory.name }}
+
+                            {% else %}
+
+                                غير محدد
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ item.quantity }}
+                        </td>
+
+                        <td>
+                            {{ item.unit_price }}
+                        </td>
+
+                        <td>
+                            {{ item.total_amount }}
+                        </td>
+
+                        <td>
+                            {{ item.reason|default:"-" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8" class="empty">
+
+                            لا توجد عمليات مرتجع حتى الآن.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

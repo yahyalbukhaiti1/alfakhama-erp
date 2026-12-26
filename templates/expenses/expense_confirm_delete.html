@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}حذف المصروف | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 80px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.08);
+            text-align: center;
+        }
+
+        .icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #9b2c2c;
+            margin-bottom: 15px;
+        }
+
+        .expense-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .expense-amount {
+            color: #9b2c2c;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .warning {
+            color: #6b7280;
+            margin-bottom: 25px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .btn-delete {
+            background: #9b2c2c;
+            color: white;
+        }
+
+        .btn-back {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <div class="card">
+
+        <div class="icon">
+            ⚠️
+        </div>
+
+
+        <h1>
+            تأكيد حذف المصروف
+        </h1>
+
+
+        <div class="expense-name">
+
+            {{ expense.name }}
+
+        </div>
+
+
+        <div class="expense-amount">
+
+            {{ expense.amount }}
+
+        </div>
+
+
+        <div class="warning">
+
+            هل أنت متأكد أنك تريد حذف هذا المصروف؟
+
+            <br>
+
+            لا يمكن التراجع عن هذه العملية.
+
+        </div>
+
+
+        <form method="post">
+
+            {% csrf_token %}
+
+
+            <div class="buttons">
+
+                <button
+                    type="submit"
+                    class="btn btn-delete">
+
+                    🗑️ نعم، حذف المصروف
+
+                </button>
+
+
+                <a
+                    href="{% url 'expenses:list' %}"
+                    class="btn btn-back">
+
+                    ↩️ إلغاء
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}المبيعات | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        .header,
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            min-width: 220px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .stat-title {
+            color: #6b7280;
+        }
+
+        .stat-value {
+            display: block;
+            margin-top: 7px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #176b55;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        th {
+            background: #0a2621;
+            color: white;
+            padding: 14px;
+        }
+
+        td {
+            padding: 13px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .profit {
+            color: #176b55;
+            font-weight: bold;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #176b55;
+            color: white;
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <div class="header">
+
+        <h1>💰 سجل المبيعات</h1>
+
+        <a
+            href="{% url 'products:list' %}"
+            class="btn btn-primary"
+        >
+            الجوالات
+        </a>
+
+    </div>
+
+
+    <div class="stats">
+
+        <div class="stat">
+
+            <span class="stat-title">
+                إجمالي المبيعات
+            </span>
+
+            <span class="stat-value">
+                {{ total_sales }}
+            </span>
+
+        </div>
+
+
+        <div class="stat">
+
+            <span class="stat-title">
+                إجمالي الأرباح
+            </span>
+
+            <span class="stat-value">
+                {{ total_profit }}
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>#</th>
+                        <th>الجوال</th>
+                        <th>الشركة</th>
+                        <th>الكمية</th>
+                        <th>سعر البيع</th>
+                        <th>إجمالي البيع</th>
+                        <th>التكلفة</th>
+                        <th>الربح</th>
+                        <th>التاريخ</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for sale in sales %}
+
+                    <tr>
+
+                        <td>
+                            {{ forloop.counter }}
+                        </td>
+
+                        <td>
+                            {{ sale.product.name }}
+                        </td>
+
+                        <td>
+                            {{ sale.product.brand.name }}
+                        </td>
+
+                        <td>
+                            {{ sale.quantity }}
+                        </td>
+
+                        <td>
+                            {{ sale.unit_sale_price }}
+                        </td>
+
+                        <td>
+                            {{ sale.total_sale }}
+                        </td>
+
+                        <td>
+                            {{ sale.total_cost }}
+                        </td>
+
+                        <td class="profit">
+                            {{ sale.profit }}
+                        </td>
+
+                        <td>
+                            {{ sale.created_at|date:"Y-m-d H:i" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="9">
+                            لا توجد مبيعات حتى الآن.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

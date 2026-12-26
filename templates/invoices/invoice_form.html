@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}فاتورة جديدة | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #176b55;
+            font-size: 24px;
+        }
+
+        .header p {
+            color: #6b7280;
+            margin-bottom: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #176b55;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .btn-green {
+            background: #176b55;
+            color: white;
+        }
+
+        .btn-gray {
+            background: #6b7280;
+            color: white;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .help {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 700px) {
+
+            .container {
+                margin: 15px auto;
+                padding: 10px;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                text-align: center;
+            }
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <div class="header">
+
+        <h1>
+            🧾 إنشاء فاتورة جديدة
+        </h1>
+
+        <p>
+            تسجيل عملية بيع جديدة
+        </p>
+
+    </div>
+
+
+    <div class="card">
+
+        {% if form.non_field_errors %}
+
+            <div class="error">
+
+                {% for error in form.non_field_errors %}
+
+                    {{ error }}
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            <div class="row">
+
+                <div class="form-group">
+
+                    <label>
+                        اسم العميل
+                    </label>
+
+                    {{ form.customer_name }}
+
+                    {% if form.customer_name.errors %}
+
+                        <div class="error">
+                            {{ form.customer_name.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+
+
+                <div class="form-group">
+
+                    <label>
+                        طريقة الدفع
+                    </label>
+
+                    {{ form.payment_method }}
+
+                    <div class="help">
+                        اختر نقدًا أو آجل.
+                    </div>
+
+                    {% if form.payment_method.errors %}
+
+                        <div class="error">
+                            {{ form.payment_method.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        المبلغ المدفوع
+                    </label>
+
+                    {{ form.paid_amount }}
+
+                    {% if form.paid_amount.errors %}
+
+                        <div class="error">
+                            {{ form.paid_amount.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+
+
+            <div class="buttons">
+
+                <button
+                    type="submit"
+                    class="btn btn-green"
+                >
+                    🧾 إنشاء الفاتورة
+                </button>
+
+
+                <a
+                    href="{% url 'invoices:list' %}"
+                    class="btn btn-gray"
+                >
+                    إلغاء
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

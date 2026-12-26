@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}سداد مورد | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">تسوية ذمم الموردين</p><h1>سداد لمورد</h1></div></section>
+<section class="stats-grid">
+    <article class="stat-card"><span class="stat-label">المستحق للموردين</span><strong class="stat-value">{{ balances.payables|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">الصندوق المتاح</span><strong class="stat-value">{{ balances.cash|floatformat:2 }}</strong></article>
+</section>
+<section class="panel finance-form-panel">
+    <p class="muted">يُخصم السداد تلقائيًا من أقدم فواتير شراء المورد، ولا يمكن تجاوز مستحقاته أو رصيد الصندوق.</p>
+    <form method="post" action="{% url 'finance:supplier_payment_create' %}">
+        {% csrf_token %}
+        {{ form.request_id }}
+        {{ form.non_field_errors }}
+        <div class="form-row"><label for="{{ form.supplier.id_for_label }}">{{ form.supplier.label }}</label>{{ form.supplier }}{{ form.supplier.errors }}</div>
+        <div class="form-row"><label for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>{{ form.amount }}{{ form.amount.errors }}</div>
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">تسجيل السداد</button>
+            <a class="button button-quiet" href="{% url 'finance:dashboard' %}">إلغاء</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

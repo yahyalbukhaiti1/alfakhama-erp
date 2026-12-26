@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}إدارة المحلات والمستخدمين | ويب ديزاين{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">النظام متعدد المحلات</p>
+        <h1>إدارة المحلات والمستخدمين</h1>
+        <p>أضف محلاً جديداً أو اربط مستخدماً بمحل بصلاحية محددة بكل سهولة.</p>
+    </div>
+    <a class="button button-quiet" href="{% url 'dashboard:home' %}">العودة للرئيسية</a>
+</section>
+
+<section class="dashboard-grid">
+    <div class="panel">
+        <div class="panel-heading">
+            <h2>إضافة محل جديد</h2>
+            <span class="badge-soft">جديد</span>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_shop">
+            {% for field in shop_form %}
+                <div class="form-row">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <button type="submit" class="button button-primary">+ إنشاء المحل</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <h2>إضافة / ربط مستخدم بمحل</h2>
+            <span class="badge-soft badge-alt">صلاحيات</span>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_member">
+            {% for field in member_form %}
+                <div class="form-row">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <button type="submit" class="button button-primary">حفظ المستخدم في المحل</button>
+        </form>
+    </div>
+</section>
+
+<section class="panel panel-spaced">
+    <div class="panel-heading">
+        <h2>المحلات المسجلة ({{ shops|length }})</h2>
+        <span class="muted">كل محل معزول تماماً ببياناته وحساباته</span>
+    </div>
+    {% if shops %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>اسم المحل</th>
+                        <th>المعرّف (Slug)</th>
+                        <th>العملة</th>
+                        <th>الحالة</th>
+                        <th>المستخدمون والصلاحيات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for shop in shops %}
+                        <tr>
+                            <td><strong>{{ shop.name }}</strong></td>
+                            <td class="muted">{{ shop.slug }}</td>
+                            <td>{% if shop.settings %}{{ shop.settings.currency }} ({{ shop.settings.currency_code }}){% else %}—{% endif %}</td>
+                            <td>
+                                {% if shop.is_active %}
+                                    <span class="badge-soft">نشط</span>
+                                {% else %}
+                                    <span class="badge-soft badge-alt">موقوف</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% for m in shop.memberships.all %}
+                                    <span class="badge-soft" style="margin:2px;">{{ m.user.username }} • {{ m.get_role_display }}</span>
+                                {% empty %}
+                                    <span class="muted">لا يوجد مستخدمون</span>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-note">لا توجد محلات مسجلة بعد.</p>
+    {% endif %}
+</section>
+{% endblock %}

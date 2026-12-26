@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}تسجيل سحب | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">سجل مستقل</p><h1>تسجيل سحب</h1><p>السحب ليس مصروفًا تشغيليًا ولا يغيّر المخزون أو تكلفة المبيعات.</p></div></section>
+<section class="stats-grid withdrawal-balances">
+    <article class="stat-card"><span class="stat-label">أرباح المحل</span><strong class="stat-value" data-source="profit">{{ balances.profit|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">رأس مال الجوالات</span><strong class="stat-value" data-source="phone_capital">{{ balances.phone_capital|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">رأس مال الإكسسوارات</span><strong class="stat-value" data-source="accessory_capital">{{ balances.accessory_capital|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">النقد المتاح في الصندوق</span><strong class="stat-value">{{ balances.cash|floatformat:2 }}</strong></article>
+</section>
+<section class="panel finance-form-panel"><form method="post" action="{% url 'finance:withdrawal_create' %}">{% csrf_token %}{% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+    <div class="form-row"><label for="id_source">مصدر السحب</label>{{ form.source }}{{ form.source.errors }}</div>
+    <div class="form-row"><label for="id_amount">المبلغ</label>{{ form.amount }}{{ form.amount.errors }}</div>
+    <div class="form-row"><label for="id_note">ملاحظة اختيارية</label>{{ form.note }}{{ form.note.errors }}</div>
+    <div class="withdrawal-preview"><span>رصيد المصدر قبل السحب <strong id="balance-before">—</strong></span><span>رصيد المصدر بعد السحب <strong id="balance-after">—</strong></span></div>
+    <div class="form-actions"><button class="button button-primary" type="submit">تأكيد السحب</button><a class="button button-quiet" href="{% url 'finance:dashboard' %}">إلغاء</a></div>
+</form></section>
+{% endblock %}
+{% block extra_js %}<script>
+const sourceField=document.getElementById('id_source'),amountField=document.getElementById('id_amount');
+function updateWithdrawalPreview(){const card=document.querySelector('[data-source="'+sourceField.value+'"]');const before=card?Number(card.textContent):0;const amount=Number(amountField.value)||0;document.getElementById('balance-before').textContent=before.toFixed(2);document.getElementById('balance-after').textContent=Math.max(0,before-amount).toFixed(2)}
+sourceField.addEventListener('change',updateWithdrawalPreview);amountField.addEventListener('input',updateWithdrawalPreview);updateWithdrawalPreview();
+</script>{% endblock %}

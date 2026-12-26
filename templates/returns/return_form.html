@@ -1,0 +1,513 @@
+{% extends "base.html" %}
+{% block title %}إضافة مرتجع | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.08);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #176b55;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #176b55;
+        }
+
+        .header p {
+            color: #6b7280;
+            margin-bottom: 0;
+        }
+
+        .info {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            font-size: 15px;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #176b55;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .error {
+            color: #9b2c2c;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-submit {
+            background: #176b55;
+            color: white;
+        }
+
+        .btn-back {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .loading {
+            color: #6b7280;
+            margin-top: 5px;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <div class="card">
+
+
+        <div class="header">
+
+            <h1>
+                ↩️ إضافة مرتجع
+            </h1>
+
+            <p>
+                تسجيل إرجاع جوال أو إكسسوار إلى المخزون
+            </p>
+
+        </div>
+
+
+        <div class="info">
+
+            💡 عند تسجيل المرتجع سيتم إعادة الكمية تلقائيًا
+            إلى مخزون الجوال أو الإكسسوار.
+
+        </div>
+
+
+        <form method="post">
+
+            {% csrf_token %}
+
+{% csrf_token %}
+            <!-- الفاتورة -->
+
+            <div class="form-group">
+
+                <label for="id_invoice">
+                    الفاتورة
+                </label>
+
+                {{ form.invoice }}
+
+                {% if form.invoice.errors %}
+
+                    <div class="error">
+                        {{ form.invoice.errors }}
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <div class="form-group">
+                <label for="id_accessory_sale">أو بيع إكسسوار مستقل</label>
+                {{ form.accessory_sale }}
+                {% if form.accessory_sale.errors %}<div class="error">{{ form.accessory_sale.errors }}</div>{% endif %}
+            </div>
+
+
+            <!-- المنتج -->
+
+            <div class="form-group">
+
+                <label for="id_invoice_item">
+                    المنتج من الفاتورة
+                </label>
+
+                {{ form.invoice_item }}
+
+                <div id="loading"
+                     class="loading">
+
+                    جاري تحميل منتجات الفاتورة...
+
+                </div>
+
+                {% if form.invoice_item.errors %}
+
+                    <div class="error">
+                        {{ form.invoice_item.errors }}
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- الكمية -->
+
+            <div class="form-group">
+
+                <label for="id_quantity">
+                    الكمية المرتجعة
+                </label>
+
+                {{ form.quantity }}
+
+                {% if form.quantity.errors %}
+
+                    <div class="error">
+                        {{ form.quantity.errors }}
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- السعر -->
+
+            <div class="form-group">
+
+                <label for="id_unit_price">
+                    سعر الوحدة
+                </label>
+
+                {{ form.unit_price }}
+
+                {% if form.unit_price.errors %}
+
+                    <div class="error">
+                        {{ form.unit_price.errors }}
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- السبب -->
+
+            <div class="form-group">
+
+                <label for="id_reason">
+                    سبب الإرجاع
+                </label>
+
+                {{ form.reason }}
+
+                {% if form.reason.errors %}
+
+                    <div class="error">
+                        {{ form.reason.errors }}
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if form.non_field_errors %}
+
+                <div class="error">
+
+                    {{ form.non_field_errors }}
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="buttons">
+
+                <a
+                    href="{% url 'returns:list' %}"
+                    class="btn btn-back">
+
+                    إلغاء
+
+                </a>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-submit">
+
+                    ↩️ تأكيد المرتجع
+
+                </button>
+
+            </div>
+
+
+        </form>
+
+
+    </div>
+
+</div>
+
+
+<script>
+
+const invoiceSelect =
+    document.getElementById('id_invoice');
+
+const accessorySaleSelect = document.getElementById('id_accessory_sale');
+
+const itemSelect =
+    document.getElementById('id_invoice_item');
+
+const quantityInput =
+    document.getElementById('id_quantity');
+
+const priceInput =
+    document.getElementById('id_unit_price');
+
+const loading =
+    document.getElementById('loading');
+
+
+invoiceSelect.addEventListener(
+    'change',
+    function () {
+
+        const invoiceId =
+            this.value;
+
+        accessorySaleSelect.value = '';
+
+
+        itemSelect.innerHTML =
+            '<option value="">---------</option>';
+
+        quantityInput.value = '';
+        priceInput.value = '';
+
+
+        if (!invoiceId) {
+
+            return;
+
+        }
+
+
+        loading.style.display =
+            'block';
+
+
+        fetch(
+            `/returns/invoice-items/${invoiceId}/`
+        )
+
+        .then(response => response.json())
+
+        .then(data => {
+
+            loading.style.display =
+                'none';
+
+
+            if (data.items.length === 0) {
+
+                const option =
+                    document.createElement('option');
+
+                option.value = '';
+
+                option.textContent =
+                    'لا توجد منتجات قابلة للإرجاع';
+
+                itemSelect.appendChild(
+                    option
+                );
+
+                return;
+
+            }
+
+
+            data.items.forEach(
+                function (item) {
+
+                    const option =
+                        document.createElement(
+                            'option'
+                        );
+
+                    option.value =
+                        item.id;
+
+                    option.textContent =
+                        `${item.name} - الكمية المتاحة للإرجاع: ${item.quantity}`;
+
+                    option.dataset.quantity =
+                        item.quantity;
+
+                    option.dataset.price =
+                        item.unit_price;
+
+                    itemSelect.appendChild(
+                        option
+                    );
+
+                }
+            );
+
+        })
+
+        .catch(error => {
+
+            loading.style.display =
+                'none';
+
+            console.error(error);
+
+            alert(
+                'حدث خطأ أثناء تحميل منتجات الفاتورة.'
+            );
+
+        });
+
+    }
+);
+
+
+itemSelect.addEventListener(
+    'change',
+    function () {
+
+        const selectedOption =
+            this.options[
+                this.selectedIndex
+            ];
+
+
+        if (
+            selectedOption &&
+            selectedOption.dataset.quantity
+        ) {
+
+            quantityInput.value = 1;
+
+            quantityInput.max =
+                selectedOption.dataset.quantity;
+
+            priceInput.value =
+                selectedOption.dataset.price;
+
+            accessorySaleSelect.value = '';
+
+        }
+
+    }
+);
+
+accessorySaleSelect.addEventListener('change', function () {
+    const saleId = this.value;
+    invoiceSelect.value = '';
+    itemSelect.innerHTML = '<option value="">---------</option>';
+    if (!saleId) return;
+    fetch(`/returns/accessory-sales/${saleId}/`)
+        .then(response => response.json())
+        .then(data => {
+            quantityInput.max = data.quantity;
+            quantityInput.value = data.quantity > 0 ? 1 : '';
+            priceInput.value = data.unit_price;
+        })
+        .catch(() => alert('تعذّر تحميل بيانات بيع الإكسسوار.'));
+});
+
+</script>
+{% endblock %}

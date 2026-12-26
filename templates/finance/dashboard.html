@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}الحسابات | الفخامة موبايل{% endblock %}
+{% block extra_css %}
+<style>
+  .hub-wrap { max-width: 1040px; margin: 24px auto; direction: rtl; }
+  .hub-title { margin: 0 0 22px; font-size: 28px; font-weight: 800; color: #163029; }
+  .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+  .hub-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid #dbe6e2;
+    border-radius: 20px;
+    padding: 30px 24px;
+    text-decoration: none;
+    color: #163029;
+    box-shadow: 0 6px 20px rgba(15, 35, 30, 0.05);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    min-height: 150px;
+  }
+  .hub-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(8, 127, 91, 0.12);
+    border-color: #087f5b;
+  }
+  .hub-card.profits { border-top: 6px solid #087f5b; }
+  .hub-card.expenses { border-top: 6px solid #c92a2a; }
+  .hub-card.phones { border-top: 6px solid #1971c2; }
+  .hub-card.accessories { border-top: 6px solid #d97706; }
+  .hub-card span { font-size: 16px; font-weight: 700; color: #4a5c56; }
+  .hub-card strong { font-size: 32px; font-weight: 800; color: #163029; }
+  .hub-card.profits strong { color: #087f5b; }
+  .hub-card.expenses strong { color: #c92a2a; }
+  .hub-card.phones strong { color: #1971c2; }
+  .hub-card.accessories strong { color: #b45309; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hub-wrap">
+  <h1 class="hub-title">الحسابات</h1>
+  <div class="hub-grid">
+    <a class="hub-card profits" href="{% url 'finance:profits_page' %}">
+      <span>الأرباح</span>
+      <strong>{{ profit_available_display|floatformat:2 }}</strong>
+    </a>
+    <a class="hub-card expenses" href="{% url 'expenses:list' %}">
+      <span>المصروفات</span>
+      <strong>{{ total_expenses|floatformat:2 }}</strong>
+    </a>
+    <a class="hub-card phones" href="{% url 'finance:capital_phones_page' %}">
+      <span>رأس مال الجوالات</span>
+      <strong>{{ balances.phone_capital|floatformat:2 }}</strong>
+    </a>
+    <a class="hub-card accessories" href="{% url 'finance:capital_accessories_page' %}">
+      <span>رأس مال الإكسسوارات</span>
+      <strong>{{ balances.accessory_capital|floatformat:2 }}</strong>
+    </a>
+  </div>
+</div>
+{% endblock %}

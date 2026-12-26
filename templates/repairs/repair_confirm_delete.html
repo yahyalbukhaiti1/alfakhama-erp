@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}حذف الإصلاح | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+body {
+            margin: 0;
+            padding: 30px;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 80px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #9b2c2c;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 13px;
+            border-radius: 9px;
+            border: none;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            background: #9b2c2c;
+            color: white;
+        }
+
+        .btn-back {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <div class="card">
+
+        <h2>
+            ⚠️ تأكيد حذف الإصلاح
+        </h2>
+
+        <p>
+
+            هل أنت متأكد من حذف إصلاح الجهاز:
+
+            <strong>
+                {{ repair.device_model }}
+            </strong>
+
+            للعميل:
+
+            <strong>
+                {{ repair.customer_name }}
+            </strong>؟
+
+        </p>
+
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="buttons">
+
+                <button
+                    type="submit"
+                    class="btn btn-delete">
+
+                    نعم، حذف
+
+                </button>
+
+
+                <a
+                    href="{% url 'repairs:detail' repair.pk %}"
+                    class="btn btn-back">
+
+                    إلغاء
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

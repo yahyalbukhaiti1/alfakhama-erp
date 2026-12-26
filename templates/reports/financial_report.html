@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+{% block title %}التقرير المالي الشامل | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .back {
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn-gray {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-green {
+            background: #176b55;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #176b55;
+        }
+
+        .header p {
+            color: #6b7280;
+        }
+
+        .filter {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .card-title {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .card-value {
+            display: block;
+            margin-top: 10px;
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .blue {
+            color: #c89f4e;
+        }
+
+        .green {
+            color: #176b55;
+        }
+
+        .purple {
+            color: #5c5470;
+        }
+
+        .red {
+            color: #9b2c2c;
+        }
+
+        .orange {
+            color: #ea580c;
+        }
+
+        .financial {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .financial h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            color: #4b5563;
+        }
+
+        .value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .net-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .net-box .value {
+            color: #176b55;
+            font-size: 28px;
+        }
+
+        @media (max-width: 900px) {
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                padding: 12px;
+            }
+
+            .row {
+                gap: 15px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <div class="back">
+
+        <a
+            href="{% url 'reports:dashboard' %}"
+            class="btn btn-gray"
+        >
+            ← العودة إلى التقارير
+        </a>
+
+    </div>
+
+
+    <div class="header">
+
+        <h1>
+            💵 التقرير المالي الشامل
+        </h1>
+
+        <p>
+            المبيعات والأرباح والمصروفات وصافي الربح
+        </p>
+
+    </div>
+
+
+    <!-- فلتر التاريخ -->
+
+    <div class="filter">
+
+        <form method="get">
+
+            <div class="filter-grid">
+
+                <div class="field">
+
+                    {{ form.date_from.label_tag }}
+
+                    {{ form.date_from }}
+
+                </div>
+
+                <div class="field">
+
+                    {{ form.date_to.label_tag }}
+
+                    {{ form.date_to }}
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-green"
+                >
+                    🔎 عرض التقرير
+                </button>
+
+            </div>
+
+            {{ form.non_field_errors }}
+
+        </form>
+
+    </div>
+
+
+    <!-- البطاقات -->
+
+    <div class="cards">
+
+        <div class="card">
+
+            <span class="card-title">
+                📱 مبيعات الجوالات
+            </span>
+
+            <span class="card-value blue">
+                {{ phone_sales }}
+            </span>
+
+        </div>
+
+
+        <div class="card">
+
+            <span class="card-title">
+                🎧 مبيعات الإكسسوارات
+            </span>
+
+            <span class="card-value purple">
+                {{ accessory_sales }}
+            </span>
+
+        </div>
+
+
+        <div class="card">
+
+            <span class="card-title">
+                🔧 إيرادات الصيانة والبرمجة
+            </span>
+
+            <span class="card-value orange">
+                {{ repair_total }}
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- الملخص المالي -->
+
+    <div class="financial">
+
+        <h2>
+            📊 الملخص المالي
+        </h2>
+
+
+        <div class="row">
+
+            <span class="label">
+                📱 مبيعات الجوالات
+            </span>
+
+            <strong class="value blue">
+                {{ phone_sales }}
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                🎧 مبيعات الإكسسوارات
+            </span>
+
+            <strong class="value purple">
+                {{ accessory_sales }}
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                🔧 إيرادات الصيانة والبرمجة
+            </span>
+
+            <strong class="value orange">
+                {{ repair_total }}
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                💰 إجمالي الإيرادات
+            </span>
+
+            <strong class="value green">
+                {{ total_revenue }}
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                📱 أرباح الجوالات
+            </span>
+
+            <strong class="value blue">
+                {{ phone_profit }}
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                🎧 أرباح الإكسسوارات
+            </span>
+
+            <strong class="value purple">
+                {{ accessory_profit }}
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                🔧 أرباح الصيانة والبرمجة
+            </span>
+
+            <strong class="value orange">
+                {{ repair_profit }}
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                📈 إجمالي الربح قبل المصروفات
+            </span>
+
+            <strong class="value green">
+                {{ gross_profit }}
+            </strong>
+
+        </div>
+
+
+        <div class="row">
+
+            <span class="label">
+                💸 إجمالي المصروفات
+            </span>
+
+            <strong class="value red">
+                - {{ total_expenses }}
+            </strong>
+
+        </div>
+
+
+        <div class="net-box">
+
+            <div class="row">
+
+                <span class="label">
+                    💵 صافي الربح
+                </span>
+
+                <strong class="value">
+                    {{ net_profit }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

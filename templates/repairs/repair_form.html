@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 50px auto;
+        }
+
+        .card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .06);
+        }
+
+        h1 {
+            color: #176b55;
+            text-align: center;
+            margin: 0 0 30px;
+            font-size: 25px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #374151;
+            border-right: 4px solid #176b55;
+            padding-right: 10px;
+            margin: 25px 0 15px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 15px;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #176b55;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, .10);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .errorlist {
+            color: #9b2c2c;
+            padding: 5px 20px;
+            margin: 5px 0 0;
+            font-size: 13px;
+        }
+
+        .help-text {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 7px;
+            line-height: 1.8;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 15px;
+        }
+
+        .btn-save {
+            background: #176b55;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #176b55;
+        }
+
+        .btn-back {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-back:hover {
+            background: #d1d5db;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .container {
+                margin: 15px auto;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+
+        <h1>🔧 {{ title }}</h1>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="section-title">
+                📱 اسم الجوال والعطل
+            </div>
+
+            <div class="field">
+                {{ form.phone_and_problem }}
+
+                {{ form.phone_and_problem.errors }}
+
+                <div class="help-text">
+                    اكتب اسم الجهاز والعطل في خانة واحدة.
+                    <br>
+                    مثال: Samsung A11 - تغيير شاشة
+                </div>
+            </div>
+
+            <div class="section-title">
+                💰 أجرة العمل
+            </div>
+
+            <div class="field">
+                {{ form.labor_charge.label_tag }}
+
+                {{ form.labor_charge }}
+
+                {{ form.labor_charge.errors }}
+            </div>
+
+            <div class="buttons">
+
+                <button type="submit" class="btn btn-save">
+                    💾 {{ button_text }}
+                </button>
+
+                <a href="{% url 'repairs:list' %}" class="btn btn-back">
+                    ↩️ إلغاء
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+{% endblock %}

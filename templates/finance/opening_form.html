@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}الأرصدة الافتتاحية | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">إعداد المحاسبة</p><h1>الأرصدة الافتتاحية</h1><p>أدخل أرصدة الإقفال المعتمدة بعد مطابقتها مع النظام المالي السابق.</p></div></section>
+{% if legacy_snapshot.has_history %}
+<section class="panel">
+    <h2>ملخص النظام المالي السابق</h2>
+    <p class="message message-warning">لن تُعاد ترحيل الحركات القديمة. ستبقى محفوظة، ويبدأ الدفتر الجديد من أرصدة الإقفال التي تعتمدها هنا لمنع تكرار الأرصدة.</p>
+    <ul>
+        <li>حركات الصندوق القديمة: {{ legacy_snapshot.record_counts.cash_movements }}</li>
+        <li>السحوبات القديمة: {{ legacy_snapshot.record_counts.owner_withdrawals }}</li>
+        <li>الحركات المستقلة القديمة: {{ legacy_snapshot.record_counts.independent_movements }}</li>
+        <li>التقارير القديمة المحفوظة: {{ legacy_snapshot.record_counts.independent_reports }}</li>
+    </ul>
+</section>
+{% endif %}
+<section class="panel finance-form-panel"><form method="post">{% csrf_token %}{{ form.as_p }}<div class="form-actions"><button class="button button-primary" type="submit">حفظ أرصدة الإقفال</button><a class="button button-quiet" href="{% url 'finance:dashboard' %}">رجوع</a></div></form></section>
+{% endblock %}

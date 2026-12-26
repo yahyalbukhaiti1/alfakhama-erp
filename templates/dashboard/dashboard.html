@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}الرئيسية | ويب ديزاين{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">نظرة عامة</p>
+        <h1>الرئيسية</h1>
+        <p>ملخص أعمال المتجر، الأرباح، وحركة اليوم بشكل واضح وسريع.</p>
+    </div>
+    <div class="quick-actions" aria-label="إجراءات سريعة">
+        <a class="button button-primary" href="{% url 'sales:add' %}">+ بيع جديد</a>
+        <a class="button button-quiet" href="{% url 'invoices:add' %}">+ فاتورة</a>
+        <a class="button button-quiet" href="{% url 'repairs:create' %}">+ صيانة</a>
+        <a class="button button-quiet" href="{% url 'expenses:create' %}">+ مصروف</a>
+    </div>
+</section>
+
+<section class="stats-grid" aria-label="ملخص المتجر">
+    <article class="stat-card" style="--stat-color: #176b55;">
+        <span class="stat-label">إجمالي المبيعات</span>
+        <strong class="stat-value">{{ total_sales|default:0|floatformat:2 }}</strong>
+        <small class="stat-note">مبيعات الجوالات والإكسسوارات (بعد المرتجعات)</small>
+    </article>
+    <article class="stat-card" style="--stat-color: #c59b52;">
+        <span class="stat-label">صافي الربح</span>
+        <strong class="stat-value">{{ net_profit|default:0|floatformat:2 }}</strong>
+        <small class="stat-note">من دفتر الأستاذ بعد احتساب المصروفات</small>
+    </article>
+    <article class="stat-card" style="--stat-color: #2c6f91;">
+        <span class="stat-label">قيمة المخزون</span>
+        <strong class="stat-value">{{ total_stock_buy|default:0|floatformat:2 }}</strong>
+        <small class="stat-note">بحسب تكلفة الشراء</small>
+    </article>
+    <article class="stat-card" style="--stat-color: #6b5b95;">
+        <span class="stat-label">عدد العمليات</span>
+        <strong class="stat-value">{{ total_operations|default:0 }}</strong>
+        <small class="stat-note">مبيعات ({{ sales_operations|default:0 }}) • صيانة ({{ repair_operations|default:0 }}) • مصروفات ({{ expense_operations|default:0 }})</small>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <div class="panel">
+        <div class="panel-heading">
+            <h2>أقسام النظام</h2>
+            <span class="muted">وصول سريع</span>
+        </div>
+        <div class="action-grid">
+            <a class="action-card" href="{% url 'products:list' %}"><span class="action-icon">ج</span><span class="action-copy"><strong>الجوالات</strong><small>المنتجات والمخزون</small></span></a>
+            <a class="action-card" href="{% url 'accessories:list' %}"><span class="action-icon">إ</span><span class="action-copy"><strong>الإكسسوارات</strong><small>الأصناف والكميات</small></span></a>
+            <a class="action-card" href="{% url 'sales:list' %}"><span class="action-icon">م</span><span class="action-copy"><strong>المبيعات</strong><small>عمليات البيع</small></span></a>
+            <a class="action-card" href="{% url 'invoices:list' %}"><span class="action-icon">ف</span><span class="action-copy"><strong>الفواتير</strong><small>فواتير المتجر</small></span></a>
+            <a class="action-card" href="{% url 'customers:list' %}"><span class="action-icon">ع</span><span class="action-copy"><strong>العملاء</strong><small>بيانات وحسابات العملاء</small></span></a>
+            <a class="action-card" href="{% url 'suppliers:supplier_list' %}"><span class="action-icon">و</span><span class="action-copy"><strong>الموردون والمشتريات</strong><small>إدارة التوريد</small></span></a>
+            <a class="action-card" href="{% url 'repairs:list' %}"><span class="action-icon">ص</span><span class="action-copy"><strong>الصيانة والبرمجة</strong><small>طلبات وخدمات الصيانة</small></span></a>
+            <a class="action-card" href="{% url 'returns:list' %}"><span class="action-icon">ر</span><span class="action-copy"><strong>المرتجعات</strong><small>عمليات الإرجاع</small></span></a>
+            <a class="action-card" href="{% url 'expenses:list' %}"><span class="action-icon">ن</span><span class="action-copy"><strong>المصروفات</strong><small>المتابعة المالية</small></span></a>
+            <a class="action-card" href="{% url 'finance:dashboard' %}"><span class="action-icon">ح</span><span class="action-copy"><strong>الحسابات</strong><small>رأس المال والأرباح</small></span></a>
+            <a class="action-card" href="{% url 'accounting:stock_adjustments' %}"><span class="action-icon">س</span><span class="action-copy"><strong>تسويات المخزون</strong><small>جرد وتسويات المحاسبة</small></span></a>
+            <a class="action-card" href="{% url 'reports:dashboard' %}"><span class="action-icon">ت</span><span class="action-copy"><strong>التقارير</strong><small>الأداء والإحصاءات</small></span></a>
+            <a class="action-card" href="{% url 'import_export:dashboard' %}"><span class="action-icon">↕</span><span class="action-copy"><strong>الاستيراد والتصدير</strong><small>ملفات البيانات</small></span></a>
+            <a class="action-card" href="{% url 'settings_app:dashboard' %}"><span class="action-icon">⚙</span><span class="action-copy"><strong>الإعدادات</strong><small>إعدادات النظام والمتجر</small></span></a>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="panel-heading">
+            <h2>الملخص المالي</h2>
+            <span class="badge-soft">مباشر</span>
+        </div>
+        <ul class="list-clean">
+            <li><span>مبيعات الجوالات</span><strong>{{ phone_sales|default:0|floatformat:2 }}</strong></li>
+            <li><span>مبيعات الإكسسوارات</span><strong>{{ accessory_sales|default:0|floatformat:2 }}</strong></li>
+            <li><span>المرتجعات</span><strong>{{ returned_amount|default:0|floatformat:2 }}</strong></li>
+            <li><span>إيرادات الصيانة</span><strong>{{ service_revenue|default:0|floatformat:2 }}</strong></li>
+            <li><span>أرباح الصيانة</span><strong>{{ service_profit|default:0|floatformat:2 }}</strong></li>
+            <li><span>المصروفات</span><strong>{{ total_expenses|default:0|floatformat:2 }}</strong></li>
+            <li><span>إجمالي الربح (قبل المصروفات)</span><strong>{{ gross_profit|default:0|floatformat:2 }}</strong></li>
+            <li><span>إجمالي الوحدات بالمخزون</span><strong>{{ total_phones|default:0|add:total_accessory_quantity|default:0 }}</strong></li>
+        </ul>
+    </aside>
+</section>
+
+<section class="panel panel-spaced" aria-label="آخر المبيعات">
+    <div class="panel-heading">
+        <h2>آخر المبيعات</h2>
+        <a class="muted" href="{% url 'sales:list' %}">عرض الكل ←</a>
+    </div>
+    {% if latest_sales or latest_accessory_sales %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>الصنف</th>
+                        <th>النوع</th>
+                        <th>الكمية</th>
+                        <th>الإجمالي</th>
+                        <th>الربح</th>
+                        <th>التاريخ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in latest_sales %}
+                        <tr>
+                            <td><strong>{{ sale.product.name }}</strong></td>
+                            <td><span class="badge-soft">جوال</span></td>
+                            <td>{{ sale.quantity }}</td>
+                            <td>{{ sale.total_sale|floatformat:2 }}</td>
+                            <td>{{ sale.profit|floatformat:2 }}</td>
+                            <td class="muted">{{ sale.created_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                    {% endfor %}
+                    {% for sale in latest_accessory_sales %}
+                        <tr>
+                            <td><strong>{{ sale.accessory.name }}</strong></td>
+                            <td><span class="badge-soft badge-alt">إكسسوار</span></td>
+                            <td>{{ sale.quantity }}</td>
+                            <td>{{ sale.total_sale|floatformat:2 }}</td>
+                            <td>{{ sale.profit|floatformat:2 }}</td>
+                            <td class="muted">{{ sale.created_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-note">لا توجد مبيعات مسجلة حتى الآن.</p>
+    {% endif %}
+</section>
+{% endblock %}

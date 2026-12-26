@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}العملاء - الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+.cust-wrap{max-width:1280px;margin:0 auto}
+.cust-head{background:#087f5b;color:#fff;padding:22px;border-radius:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.cust-head h1{margin:0 0 6px;font-size:22px}
+.cust-head p{margin:0;opacity:.9;font-size:14px}
+.cust-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.stat-card{background:#fff;padding:16px 18px;border-radius:12px;border:1px solid #e6ecea}
+.stat-card .label{font-size:13px;color:#667;margin-bottom:6px}
+.stat-card .val{font-size:22px;font-weight:700;color:#087f5b}
+.stat-card .val.debt{color:#c92a2a}
+.cust-bar{background:#fff;padding:14px;border-radius:12px;margin-bottom:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid #e6ecea}
+.cust-bar form{display:flex;gap:8px;flex:1;min-width:240px}
+.cust-bar input{flex:1;padding:10px 12px;border:1px solid #d5ddda;border-radius:8px;font-size:14px}
+.btn-c{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;border:none;cursor:pointer;font-size:14px;font-weight:600}
+.btn-green{background:#087f5b;color:#fff}
+.btn-green:hover{background:#066b4d}
+.btn-light{background:#edf2f0;color:#1f2d29}
+.tbl-card{background:#fff;border-radius:12px;border:1px solid #e6ecea;overflow-x:auto}
+table.cust-tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.cust-tbl th,table.cust-tbl td{padding:12px 14px;text-align:right;border-bottom:1px solid #edf2f0}
+table.cust-tbl th{background:#f7faf9;color:#334;font-weight:700}
+table.cust-tbl tr:hover{background:#fbfdfd}
+.bal-debt{color:#c92a2a;font-weight:700}
+.bal-clear{color:#087f5b;font-weight:600}
+.empty-state{padding:36px;text-align:center;color:#667}
+</style>{% endblock %}
+{% block content %}
+<div class="cust-wrap" dir="rtl">
+  <div class="cust-head">
+    <div>
+      <h1>العملاء والديون</h1>
+      <p>إدارة عملاء المحل ومتابعة أرصدتهم من دفتر الأستاذ الموحد</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="{% url 'finance:customer_receipt' %}" class="btn-c btn-light">تحصيل دفعة</a>
+      <a href="{% url 'customers:add' %}" class="btn-c" style="background:#fff;color:#087f5b">+ عميل جديد</a>
+    </div>
+  </div>
+
+  <div class="cust-stats">
+    <div class="stat-card">
+      <div class="label">عدد العملاء</div>
+      <div class="val">{{ customer_count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">إجمالي ذمم العملاء المستحقة</div>
+      <div class="val {% if total_receivables > 0 %}debt{% endif %}">{{ total_receivables|floatformat:2 }}</div>
+    </div>
+  </div>
+
+  <div class="cust-bar">
+    <form method="get">
+      <input type="text" name="search" value="{{ search }}" placeholder="ابحث باسم العميل أو رقم الجوال أو العنوان...">
+      <button type="submit" class="btn-c btn-green">بحث</button>
+      {% if search %}<a href="{% url 'customers:list' %}" class="btn-c btn-light">إلغاء</a>{% endif %}
+    </form>
+  </div>
+
+  <div class="tbl-card">
+    {% if customers %}
+    <table class="cust-tbl">
+      <thead>
+        <tr>
+          <th>العميل</th>
+          <th>رقم الهاتف</th>
+          <th>العنوان</th>
+          <th>الرصيد المستحق (الأستاذ)</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for customer in customers %}
+        <tr>
+          <td><strong><a href="{% url 'customers:detail' customer.pk %}" style="color:#087f5b;text-decoration:none">{{ customer.name }}</a></strong></td>
+          <td>{{ customer.phone|default:"—" }}</td>
+          <td>{{ customer.address|default:"—" }}</td>
+          <td class="{% if customer.ledger_balance > 0 %}bal-debt{% else %}bal-clear{% endif %}">
+            {{ customer.ledger_balance|floatformat:2 }}
+          </td>
+          <td style="white-space:nowrap">
+            <a href="{% url 'customers:detail' customer.pk %}" class="btn-c btn-light" style="padding:6px 12px;font-size:13px">عرض</a>
+            <a href="{% url 'customers:edit' customer.pk %}" class="btn-c btn-light" style="padding:6px 12px;font-size:13px">تعديل</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">لا يوجد عملاء مسجلون بعد. <a href="{% url 'customers:add' %}">أضف أول عميل</a>.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}إضافة حركة مالية | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">حركة مستقلة</p><h1>إضافة حركة أو تحويل</h1><p>كل حركة تُسجل مرة واحدة ولا تغيّر المبيعات أو المخزون أو الفواتير.</p></div>
+</section>
+<section class="stats-grid">
+    <article class="stat-card"><span class="stat-label">رأس مال الجوالات</span><strong class="stat-value">{{ state.phone_capital|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">رأس مال الإكسسوارات</span><strong class="stat-value">{{ state.accessory_capital|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">الأرباح المتاحة</span><strong class="stat-value">{{ state.profit_available|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">الصندوق</span><strong class="stat-value">{{ state.cash|floatformat:2 }}</strong></article>
+</section>
+<section class="panel"><form method="post" action="{% url 'finance:independent_movement_create' %}">
+{% csrf_token %}
+{{ form.request_id }}
+{{ form.non_field_errors }}
+<div class="form-row"><label for="id_kind">تصنيف الحركة</label>{{ form.kind }}{{ form.kind.errors }}</div>
+<div class="form-row"><label for="id_source">المصدر</label>{{ form.source }}{{ form.source.errors }}</div>
+<div class="form-row"><label for="id_destination">الوجهة</label>{{ form.destination }}{{ form.destination.errors }}</div>
+<div class="form-row"><label for="id_amount">المبلغ</label>{{ form.amount }}{{ form.amount.errors }}</div>
+<div class="form-row"><label for="id_occurred_at">التاريخ والوقت</label>{{ form.occurred_at }}{{ form.occurred_at.errors }}</div>
+<div class="form-row"><label for="id_note">ملاحظة عند الحاجة</label>{{ form.note }}{{ form.note.errors }}</div>
+<div id="goods-fields" style="display:none">
+    <div class="form-row"><label for="id_supplier">المورد</label>{{ form.supplier }}{{ form.supplier.errors }}</div>
+    <div class="form-row"><label for="id_item_type">نوع البضاعة</label>{{ form.item_type }}{{ form.item_type.errors }}</div>
+    <div class="form-row goods-phone"><label for="id_product">الجوال</label>{{ form.product }}{{ form.product.errors }}</div>
+    <div class="form-row goods-accessory" style="display:none"><label for="id_accessory">الإكسسوار</label>{{ form.accessory }}{{ form.accessory.errors }}</div>
+    <div class="form-row"><label for="id_quantity">الكمية</label>{{ form.quantity }}{{ form.quantity.errors }}</div>
+    <div class="form-row"><label for="id_unit_cost">سعر الشراء للوحدة</label>{{ form.unit_cost }}{{ form.unit_cost.errors }}</div>
+</div>
+<div class="form-actions"><button class="button button-primary" type="submit">حفظ الحركة</button><a class="button button-quiet" href="{% url 'finance:dashboard' %}">إلغاء</a></div>
+</form></section>
+<script>
+const kindField=document.getElementById('id_kind');
+const goodsFields=document.getElementById('goods-fields');
+const itemType=document.getElementById('id_item_type');
+function updateGoodsFields(){
+    const enabled=kindField.value==='goods_reinvestment';
+    goodsFields.style.display=enabled?'block':'none';
+    document.querySelector('.goods-phone').style.display=enabled && itemType.value==='phone'?'block':'none';
+    document.querySelector('.goods-accessory').style.display=enabled && itemType.value==='accessory'?'block':'none';
+}
+kindField.addEventListener('change',updateGoodsFields);
+itemType.addEventListener('change',updateGoodsFields);
+updateGoodsFields();
+</script>
+{% endblock %}

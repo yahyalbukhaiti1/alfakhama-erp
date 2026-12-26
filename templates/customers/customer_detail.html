@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.name }} - العملاء{% endblock %}
+{% block extra_css %}<style>
+.cd-wrap{max-width:1180px;margin:0 auto}
+.cd-head{background:#087f5b;color:#fff;padding:22px;border-radius:14px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.cd-head h1{margin:0 0 6px;font-size:22px}
+.cd-head p{margin:0;opacity:.92;font-size:14px}
+.btn-c{display:inline-block;padding:9px 16px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600}
+.btn-light{background:#edf2f0;color:#1f2d29}
+.btn-white{background:#fff;color:#087f5b}
+.cd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:18px}
+.cd-stat{background:#fff;padding:16px;border-radius:12px;border:1px solid #e6ecea}
+.cd-stat .lbl{font-size:13px;color:#667;margin-bottom:6px}
+.cd-stat .val{font-size:22px;font-weight:700;color:#087f5b}
+.cd-stat .val.debt{color:#c92a2a}
+.sec-card{background:#fff;border-radius:12px;border:1px solid #e6ecea;margin-bottom:16px;overflow-x:auto}
+.sec-card h2{margin:0;padding:14px 16px;font-size:16px;border-bottom:1px solid #edf2f0;color:#1f2d29}
+table.cd-tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.cd-tbl th,table.cd-tbl td{padding:10px 14px;text-align:right;border-bottom:1px solid #edf2f0}
+table.cd-tbl th{background:#f7faf9;color:#334}
+.empty-sm{padding:16px;color:#667;font-size:14px}
+</style>{% endblock %}
+{% block content %}
+<div class="cd-wrap" dir="rtl">
+  <div class="cd-head">
+    <div>
+      <h1>{{ customer.name }}</h1>
+      <p>الهاتف: {{ customer.phone|default:"—" }} | العنوان: {{ customer.address|default:"—" }}</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="{% url 'finance:customer_receipt' %}" class="btn-c btn-white">تحصيل دفعة</a>
+      <a href="{% url 'customers:edit' customer.pk %}" class="btn-c btn-light">تعديل</a>
+      <a href="{% url 'customers:list' %}" class="btn-c btn-light">العودة للقائمة</a>
+    </div>
+  </div>
+
+  <div class="cd-grid">
+    <div class="cd-stat">
+      <div class="lbl">الرصيد المستحق في دفتر الأستاذ</div>
+      <div class="val {% if balance > 0 %}debt{% endif %}">{{ balance|floatformat:2 }}</div>
+    </div>
+    <div class="cd-stat">
+      <div class="lbl">ملاحظات</div>
+      <div style="font-size:14px;color:#334">{{ customer.notes|default:"لا توجد ملاحظات." }}</div>
+    </div>
+  </div>
+
+  <div class="sec-card">
+    <h2>مبيعات الجوالات ({{ sales|length }})</h2>
+    {% if sales %}
+    <table class="cd-tbl">
+      <thead><tr><th>#</th><th>الجهاز</th><th>الإجمالي</th><th>التاريخ</th></tr></thead>
+      <tbody>
+        {% for s in sales %}
+        <tr><td>{{ s.pk }}</td><td>{{ s.product }}</td><td>{{ s.total_sale|floatformat:2 }}</td><td>{{ s.created_at|date:"Y-m-d" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<div class="empty-sm">لا توجد مبيعات جوالات مرتبطة بهذا العميل.</div>{% endif %}
+  </div>
+
+  <div class="sec-card">
+    <h2>مبيعات الإكسسوارات ({{ accessory_sales|length }})</h2>
+    {% if accessory_sales %}
+    <table class="cd-tbl">
+      <thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>الإجمالي</th><th>التاريخ</th></tr></thead>
+      <tbody>
+        {% for s in accessory_sales %}
+        <tr><td>{{ s.pk }}</td><td>{{ s.accessory }}</td><td>{{ s.quantity }}</td><td>{{ s.total_price|floatformat:2 }}</td><td>{{ s.created_at|date:"Y-m-d" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<div class="empty-sm">لا توجد مبيعات إكسسوارات مرتبطة بهذا العميل.</div>{% endif %}
+  </div>
+
+  <div class="sec-card">
+    <h2>طلبات الصيانة ({{ repairs|length }})</h2>
+    {% if repairs %}
+    <table class="cd-tbl">
+      <thead><tr><th>#</th><th>الجهاز</th><th>الحالة</th><th>الإجمالي</th><th>التاريخ</th></tr></thead>
+      <tbody>
+        {% for r in repairs %}
+        <tr><td>{{ r.pk }}</td><td>{{ r.device_model|default:r }}</td><td>{{ r.get_status_display|default:r.status }}</td><td>{{ r.total_amount|default:0|floatformat:2 }}</td><td>{{ r.received_at|date:"Y-m-d" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<div class="empty-sm">لا توجد طلبات صيانة مرتبطة بهذا العميل.</div>{% endif %}
+  </div>
+
+  <div class="sec-card">
+    <h2>سندات التحصيل ({{ receipts|length }})</h2>
+    {% if receipts %}
+    <table class="cd-tbl">
+      <thead><tr><th>#</th><th>المرجع</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
+      <tbody>
+        {% for p in receipts %}
+        <tr><td>{{ p.pk }}</td><td>{{ p.external_ref }}</td><td>{{ p.amount|floatformat:2 }}</td><td>{{ p.created_at|date:"Y-m-d H:i" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<div class="empty-sm">لا توجد سندات تحصيل مسجلة لهذا العميل.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}الأرباح | الحسابات{% endblock %}
+{% block extra_css %}
+<style>
+  .pg-wrap { max-width: 1120px; margin: 0 auto; direction: rtl; }
+  .pg-head { background: #087f5b; color: #fff; padding: 22px 26px; border-radius: 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .pg-head h1 { margin: 0; font-size: 24px; font-weight: 800; }
+  .pg-back { background: #fff; color: #087f5b; padding: 9px 16px; border-radius: 9px; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .pg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .pg-card { background: #fff; border: 1px solid #e3ebe8; border-radius: 14px; padding: 16px; }
+  .pg-card span { display: block; font-size: 13px; color: #5c6d67; margin-bottom: 6px; font-weight: 600; }
+  .pg-card strong { font-size: 22px; font-weight: 800; color: #163029; }
+  .pg-card.main strong { color: #087f5b; }
+  .pg-card.exp strong { color: #c92a2a; }
+  .pg-panel { background: #fff; border: 1px solid #e3ebe8; border-radius: 16px; padding: 20px; margin-bottom: 18px; overflow-x: auto; }
+  .pg-panel h2 { margin: 0 0 14px; font-size: 17px; color: #163029; }
+  .pg-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end; }
+  .pg-form input, .pg-form select { width: 100%; padding: 10px 12px; border: 1px solid #cfd9d5; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+  .pg-btn { padding: 10px 16px; border: none; border-radius: 8px; background: #087f5b; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px; }
+  table.pg-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.pg-tbl th, table.pg-tbl td { padding: 10px 12px; text-align: right; border-bottom: 1px solid #edf2f0; }
+  table.pg-tbl th { background: #f7faf9; color: #334; }
+  .pg-links { display: flex; gap: 12px; flex-wrap: wrap; }
+  .pg-links a { color: #087f5b; font-weight: 700; text-decoration: none; font-size: 14px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="pg-wrap">
+  <div class="pg-head">
+    <h1>الأرباح</h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="pg-back" href="{% url 'finance:months_archive' %}">أرشيف الأشهر</a>
+      <a class="pg-back" href="{% url 'finance:where_profits_went' %}">أين ذهب كل ريال؟</a>
+      <a class="pg-back" href="{% url 'finance:dashboard' %}">العودة للحسابات</a>
+    </div>
+  </div>
+
+  {% if profit_shortfall > 0 %}
+  <div style="background:#fff3bf;border:1px solid #f59f00;border-radius:12px;padding:12px 16px;margin-bottom:16px;color:#6b4e00;font-weight:700">
+    عجز يحتاج تغطية من رأس المال: {{ profit_shortfall|floatformat:2 }}
+  </div>
+  {% endif %}
+
+  <div class="pg-grid">
+    <div class="pg-card main"><span>الأرباح المتاحة حالياً</span><strong>{{ profit_available_display|floatformat:2 }}</strong></div>
+    <div class="pg-card"><span>إجمالي الأرباح</span><strong>{{ state.total_profit|floatformat:2 }}</strong></div>
+    <div class="pg-card exp"><span>إجمالي ما تم صرفه</span><strong>{{ total_expenses|floatformat:2 }}</strong></div>
+    <div class="pg-card"><span>المحول لرأس المال</span><strong>{{ total_reinvested|floatformat:2 }}</strong></div>
+  </div>
+
+  <div class="pg-panel">
+    <h2>مصادر الأرباح</h2>
+    <div class="pg-grid" style="margin:0">
+      <div class="pg-card"><span>الجوالات</span><strong>{{ state.phone_profit|floatformat:2 }}</strong></div>
+      <div class="pg-card"><span>الإكسسوارات</span><strong>{{ state.accessory_profit|floatformat:2 }}</strong></div>
+      <div class="pg-card"><span>الصيانة</span><strong>{{ state.maintenance_profit|floatformat:2 }}</strong></div>
+      <div class="pg-card"><span>البرمجة</span><strong>{{ state.software_profit|floatformat:2 }}</strong></div>
+    </div>
+  </div>
+
+  {% if can_manage_finance %}
+  <div class="pg-panel">
+    <h2>صرف أو تحويل من الأرباح</h2>
+    <form method="post" action="{% url 'finance:quick_action' %}" class="pg-form">
+      {% csrf_token %}
+      <div>
+        <label>العملية</label>
+        <select name="action" required>
+          <option value="profit_expense">صرف كمصروف</option>
+          <option value="reinvest_phones">تحويل إلى رأس مال الجوالات</option>
+          <option value="reinvest_accessories">تحويل إلى رأس مال الإكسسوارات</option>
+        </select>
+      </div>
+      <div>
+        <label>المبلغ</label>
+        <input type="number" name="amount" step="0.01" min="0.01" required placeholder="0.00">
+      </div>
+      <div>
+        <label>السبب / ملاحظة</label>
+        <input type="text" name="reason" placeholder="اختياري">
+      </div>
+      <div>
+        <button type="submit" class="pg-btn">تنفيذ</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="pg-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+      <h2 style="margin:0">سجل الأرباح</h2>
+      <div class="pg-links">
+        <a href="{% url 'finance:statements' %}">التقرير التفصيلي</a>
+        <a href="{% url 'finance:independent_report_excel' %}">تصدير Excel</a>
+      </div>
+    </div>
+    {% if rows %}
+    <table class="pg-tbl">
+      <thead>
+        <tr><th>التاريخ</th><th>الحساب</th><th>الوصف</th><th>المستخدم</th><th>المبلغ</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.date|date:"Y-m-d H:i" }}</td>
+          <td>{{ row.kind }}</td>
+          <td>{{ row.description }}</td>
+          <td>{{ row.user }}</td>
+          <td>{{ row.amount|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:#667;margin:0">لا توجد حركات أرباح بعد.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}سحب من رأس المال | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">سحب رأس المال</p>
+        <h1>سحب من رأس المال</h1>
+    </div>
+</section>
+<section class="stats-grid">
+    <article class="stat-card"><span class="stat-label">مستحق رأس مال الجوالات</span><strong class="stat-value">{{ phone_deficit|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">مستحق رأس مال الإكسسوارات</span><strong class="stat-value">{{ accessory_deficit|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">مستحق رأس مال الصيانة</span><strong class="stat-value">{{ maintenance_deficit|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">مستحق رأس مال البرمجة</span><strong class="stat-value">{{ software_deficit|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">الإجمالي المستحق</span><strong class="stat-value">{{ total_deficit|floatformat:2 }}</strong></article>
+</section>
+<section class="panel">
+    <form method="post" action="{% url 'finance:capital_withdrawal_create' %}">
+        {% csrf_token %}
+        {{ form.request_id }}
+        {{ form.non_field_errors }}
+        <div class="form-row"><label for="id_capital">رأس المال</label>{{ form.capital }}{{ form.capital.errors }}</div>
+        <div class="form-row"><label for="id_amount">المبلغ المسحوب</label>{{ form.amount }}{{ form.amount.errors }}</div>
+        <div class="form-row"><label for="id_reason">سبب السحب</label>{{ form.reason }}{{ form.reason.errors }}</div>
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">تسجيل السحب</button>
+            <a class="button button-quiet" href="{% url 'finance:dashboard' %}">إلغاء</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123d35">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23123d35'/%3E%3Crect x='5' y='5' width='54' height='54' rx='13' fill='none' stroke='%23c59b52' stroke-width='2.5'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Tahoma,Arial,sans-serif' font-size='34' font-weight='700' fill='%23c59b52'%3E%D9%88%3C/text%3E%3C/svg%3E">
+    <title>{% block title %}ويب ديزاين{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'dashboard:home' %}" aria-label="ويب ديزاين، الصفحة الرئيسية">
+            <span class="brand-mark" aria-hidden="true">و</span>
+            <span class="brand-copy"><strong>ويب ديزاين</strong><small>إدارة المتجر <span class="brand-sep">•</span> <span dir="ltr">772922525</span></small></span>
+        </a>
+        {% if request.user.is_authenticated %}
+            <div class="topbar-actions">
+                {% if available_shop_memberships %}
+                    <form class="shop-switcher" method="post" action="{% url 'tenants:select-shop' %}">
+                        {% csrf_token %}
+                        <label class="sr-only" for="active-shop-membership">المتجر النشط</label>
+                        <select id="active-shop-membership" name="membership_id" onchange="this.form.submit()">
+                            {% for membership in available_shop_memberships %}
+                                <option value="{{ membership.pk }}"{% if request.shop_membership.pk == membership.pk %} selected{% endif %}>{{ membership.shop.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <noscript><button class="button button-quiet" type="submit">تبديل المتجر</button></noscript>
+                    </form>
+                {% endif %}
+                <span class="user-chip">{{ request.user.get_username }}</span>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button class="button button-quiet" type="submit">خروج</button>
+                </form>
+            </div>
+        {% endif %}
+    </header>
+    {% if request.user.is_authenticated %}
+        <nav class="main-nav" aria-label="التنقل الرئيسي">
+            <a href="{% url 'dashboard:home' %}" class="{% if request.resolver_match.app_name == 'dashboard' %}is-active{% endif %}">الرئيسية</a>
+            <a href="{% url 'products:list' %}" class="{% if request.resolver_match.app_name == 'products' %}is-active{% endif %}">الجوالات</a>
+            <a href="{% url 'accessories:list' %}" class="{% if request.resolver_match.app_name == 'accessories' %}is-active{% endif %}">الإكسسوارات</a>
+            <a href="{% url 'sales:list' %}" class="{% if request.resolver_match.app_name == 'sales' %}is-active{% endif %}">المبيعات</a>
+            <a href="{% url 'suppliers:purchase_list' %}" class="{% if request.resolver_match.url_name == 'purchase_list' %}is-active{% endif %}">المشتريات</a>
+            <a href="{% url 'invoices:list' %}" class="{% if request.resolver_match.app_name == 'invoices' %}is-active{% endif %}">الفواتير</a>
+            <a href="{% url 'customers:list' %}" class="{% if request.resolver_match.app_name == 'customers' %}is-active{% endif %}">العملاء</a>
+            <a href="{% url 'suppliers:supplier_list' %}" class="{% if request.resolver_match.url_name == 'supplier_list' %}is-active{% endif %}">الموردون</a>
+            <a href="{% url 'repairs:list' %}" class="{% if request.resolver_match.app_name == 'repairs' %}is-active{% endif %}">الصيانة والبرمجة</a>
+            <a href="{% url 'returns:list' %}" class="{% if request.resolver_match.app_name == 'returns' %}is-active{% endif %}">المرتجعات</a>
+            <a href="{% url 'expenses:list' %}" class="{% if request.resolver_match.app_name == 'expenses' %}is-active{% endif %}">المصروفات</a>
+            <a href="{% url 'finance:dashboard' %}" class="{% if request.resolver_match.app_name == 'finance' %}is-active{% endif %}">الحسابات</a>
+            <a href="{% url 'accounting:stock_adjustments' %}" class="{% if request.resolver_match.app_name == 'accounting' %}is-active{% endif %}">تسويات المخزون</a>
+            <a href="{% url 'reports:dashboard' %}" class="{% if request.resolver_match.app_name == 'reports' %}is-active{% endif %}">التقارير</a>
+            <a href="{% url 'import_export:dashboard' %}" class="{% if request.resolver_match.app_name == 'import_export' %}is-active{% endif %}">الاستيراد والتصدير</a>
+            <a href="{% url 'notifications:list' %}" class="{% if request.resolver_match.app_name == 'notifications' %}is-active{% endif %}">التنبيهات</a>
+            <a href="{% url 'backup:dashboard' %}" class="{% if request.resolver_match.app_name == 'backup' %}is-active{% endif %}">النسخ الاحتياطي</a>
+            {% if request.user.is_superuser or request.user.is_staff %}
+                <a href="{% url 'tenants:manage' %}" class="{% if request.resolver_match.app_name == 'tenants' %}is-active{% endif %}">المحلات</a>
+            {% endif %}
+            <a href="{% url 'settings_app:dashboard' %}" class="{% if request.resolver_match.app_name == 'settings_app' %}is-active{% endif %}">الإعدادات</a>
+        </nav>
+    {% endif %}
+    <main class="page-shell {% block page_class %}{% endblock %}">
+        {% if messages %}<div class="message-stack" aria-live="polite">{% for message in messages %}<div class="message message-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">ويب ديزاين <span>•</span> إدارة أسهل لمتجرك</footer>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

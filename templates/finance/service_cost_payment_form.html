@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}سداد تكلفة الخدمة | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">حساب مستحقات الخدمات</p>
+        <h1>سداد تكلفة الصيانة والقطع</h1>
+        <p>الرصيد المستحق حاليًا: {{ service_cost_payable|floatformat:2 }}</p>
+    </div>
+</section>
+<section class="panel finance-form-panel">
+    <form method="post" action="{% url 'finance:service_cost_payment_create' %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">تسجيل السداد</button>
+            <a class="button button-quiet" href="{% url 'finance:dashboard' %}">رجوع</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,550 @@
+{% extends "base.html" %}
+{% block title %}تقرير المبيعات | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #176b55;
+        }
+
+        .header p {
+            color: #6b7280;
+            margin-bottom: 0;
+        }
+
+        .filter {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 9px;
+            border: none;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-green {
+            background: #176b55;
+            color: white;
+        }
+
+        .btn-gray {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .card-title {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .card-value {
+            display: block;
+            margin-top: 10px;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .green {
+            color: #176b55;
+        }
+
+        .blue {
+            color: #c89f4e;
+        }
+
+        .orange {
+            color: #ea580c;
+        }
+
+        .purple {
+            color: #5c5470;
+        }
+
+        .red {
+            color: #9b2c2c;
+        }
+
+        .table-section {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 19px;
+        }
+
+        .back {
+            color: #176b55;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            background: #f9fafb;
+            color: #6b7280;
+            padding: 14px 10px;
+            font-size: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        td {
+            padding: 14px 10px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .profit {
+            color: #176b55;
+            font-weight: bold;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #6b7280;
+        }
+
+        .footer-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 1000px) {
+
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 700px) {
+
+            .container {
+                padding: 12px;
+            }
+
+            .filter-grid,
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <!-- =========================
+         العنوان
+    ========================= -->
+
+    <div class="header">
+
+        <h1>
+            💰 تقرير المبيعات
+        </h1>
+
+        <p>
+            تفاصيل مبيعات الجوالات والإكسسوارات
+            — الفخامة موبايل
+        </p>
+
+    </div>
+
+
+    <!-- =========================
+         فلترة التاريخ
+    ========================= -->
+
+    <div class="filter">
+
+        <form method="get">
+
+            <div class="filter-grid">
+
+                <div class="field">
+
+                    {{ form.date_from.label_tag }}
+
+                    {{ form.date_from }}
+
+                </div>
+
+
+                <div class="field">
+
+                    {{ form.date_to.label_tag }}
+
+                    {{ form.date_to }}
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-green">
+
+                    🔎 عرض التقرير
+
+                </button>
+
+            </div>
+
+            {{ form.non_field_errors }}
+
+        </form>
+
+    </div>
+
+
+    <!-- =========================
+         ملخص
+    ========================= -->
+
+    <div class="summary">
+
+        <div class="card">
+
+            <span class="card-title">
+                🧾 عدد عمليات البيع
+            </span>
+
+            <span class="card-value blue">
+                {{ sales|length }}
+            </span>
+
+        </div>
+
+
+        <div class="card">
+
+            <span class="card-title">
+                📱 مبيعات الجوالات
+            </span>
+
+            <span class="card-value green">
+
+                {% widthratio sales|length 1 1 %}
+
+            </span>
+
+        </div>
+
+
+        <div class="card">
+
+            <span class="card-title">
+                💰 إجمالي التقرير
+            </span>
+
+            <span class="card-value purple">
+
+                {% widthratio sales|length 1 1 %}
+
+            </span>
+
+        </div>
+
+
+        <div class="card">
+
+            <span class="card-title">
+                📊 حالة التقرير
+            </span>
+
+            <span class="card-value orange">
+
+                {% if sales %}
+                    يوجد مبيعات
+                {% else %}
+                    لا توجد مبيعات
+                {% endif %}
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         جدول المبيعات
+    ========================= -->
+
+    <div class="table-section">
+
+        <div class="section-header">
+
+            <h2>
+                📋 تفاصيل مبيعات الجوالات
+            </h2>
+
+            <a
+                href="{% url 'reports:dashboard' %}"
+                class="back">
+
+                ← العودة إلى التقارير
+
+            </a>
+
+        </div>
+
+
+        <div class="table-container">
+
+            {% if sales %}
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                #
+                            </th>
+
+                            <th>
+                                الجوال
+                            </th>
+
+                            <th>
+                                الشركة
+                            </th>
+
+                            <th>
+                                الكمية
+                            </th>
+
+                            <th>
+                                سعر البيع
+                            </th>
+
+                            <th>
+                                إجمالي البيع
+                            </th>
+
+                            <th>
+                                الربح
+                            </th>
+
+                            <th>
+                                التاريخ
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for sale in sales %}
+
+                            <tr>
+
+                                <td>
+                                    {{ forloop.counter }}
+                                </td>
+
+                                <td>
+
+                                    <strong>
+                                        {{ sale.product.name }}
+                                    </strong>
+
+                                </td>
+
+                                <td>
+
+                                    {% if sale.product.brand %}
+
+                                        {{ sale.product.brand.name }}
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ sale.quantity }}
+                                </td>
+
+                                <td>
+                                    {{ sale.unit_sale_price }}
+                                </td>
+
+                                <td>
+                                    {{ sale.total_sale }}
+                                </td>
+
+                                <td class="profit">
+                                    {{ sale.profit }}
+                                </td>
+
+                                <td>
+                                    {{ sale.created_at|date:"Y-m-d H:i" }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            {% else %}
+
+                <div class="no-data">
+
+                    📭 لا توجد مبيعات جوالات
+                    في الفترة المحددة.
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="footer-actions">
+
+            <a
+                href="{% url 'reports:dashboard' %}"
+                class="btn btn-gray">
+
+                ← العودة للتقارير
+
+            </a>
+
+            <a
+                href="{% url 'sales:list' %}"
+                class="btn btn-green">
+
+                💰 جميع المبيعات
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

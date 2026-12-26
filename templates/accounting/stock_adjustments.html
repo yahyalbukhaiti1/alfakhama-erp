@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}حركات وتسويات المخزون - الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+.sa-wrap{max-width:1240px;margin:0 auto}
+.sa-head{background:#087f5b;color:#fff;padding:22px;border-radius:14px;margin-bottom:18px}
+.sa-head h1{margin:0 0 6px;font-size:22px}
+.sa-head p{margin:0;opacity:.92;font-size:14px}
+.sa-card{background:#fff;border-radius:12px;border:1px solid #e6ecea;padding:20px;margin-bottom:18px;overflow-x:auto}
+.sa-card h2{margin:0 0 14px;font-size:16px;color:#087f5b}
+.sa-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}
+.sa-form label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:#334}
+.sa-form select,.sa-form input{width:100%;padding:9px 11px;border:1px solid #cfd9d5;border-radius:8px;font-size:14px;box-sizing:border-box}
+.sa-btn{padding:10px 18px;background:#087f5b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
+table.sa-tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.sa-tbl th,table.sa-tbl td{padding:10px 12px;text-align:right;border-bottom:1px solid #edf2f0}
+table.sa-tbl th{background:#f7faf9;color:#334}
+.d-pos{color:#087f5b;font-weight:700}
+.d-neg{color:#c92a2a;font-weight:700}
+</style>{% endblock %}
+{% block content %}
+<div class="sa-wrap" dir="rtl">
+  <div class="sa-head">
+    <h1>دفتر تسويات وحركات المخزون</h1>
+    <p>كل تسوية مخزون (تالف، جرد، فرق) تُسجَّل كحركة تاريخية غير قابلة للحذف وتُرحَّل تلقائيًا إلى المحرك المحاسبي الموحد</p>
+  </div>
+
+  <div class="sa-card">
+    <h2>تسجيل تسوية مخزون جديدة</h2>
+    <form method="post" action="{% url 'accounting:stock_adjustment_create' %}" class="sa-form">
+      {% csrf_token %}
+      <input type="hidden" name="request_id" value="{{ request_id }}">
+      <div>
+        <label for="id_item_type">نوع المخزون</label>
+        <select name="item_type" id="id_item_type" required>
+          <option value="phones">جوالات</option>
+          <option value="accessories">إكسسوارات</option>
+        </select>
+      </div>
+      <div>
+        <label for="id_item_id">الصنف</label>
+        <select name="item_id" id="id_item_id" required>
+          <optgroup label="الجوالات" id="grp-phones">
+            {% for p in products %}
+            <option value="{{ p.pk }}" data-type="phones">{{ p.name }} (الحالي: {{ p.quantity }})</option>
+            {% endfor %}
+          </optgroup>
+          <optgroup label="الإكسسوارات" id="grp-accessories">
+            {% for a in accessories %}
+            <option value="{{ a.pk }}" data-type="accessories">{{ a.name }} (الحالي: {{ a.quantity }})</option>
+            {% endfor %}
+          </optgroup>
+        </select>
+      </div>
+      <div>
+        <label for="id_qty_after">الكمية الفعلية الجديدة</label>
+        <input type="number" min="0" name="quantity_after" id="id_qty_after" required placeholder="0">
+      </div>
+      <div>
+        <label for="id_reason">سبب التسوية</label>
+        <input type="text" name="reason" id="id_reason" required maxlength="255" placeholder="جرد / تالف / فرق مخزون">
+      </div>
+      <div>
+        <button type="submit" class="sa-btn">تسجيل وترحيل القيد</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="sa-card">
+    <h2>سجل التسويات التاريخي</h2>
+    {% if adjustments %}
+    <table class="sa-tbl">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>النوع</th>
+          <th>الصنف</th>
+          <th>قبل</th>
+          <th>بعد</th>
+          <th>الفرق</th>
+          <th>تكلفة الوحدة</th>
+          <th>قيمة الفرق</th>
+          <th>السبب</th>
+          <th>رقم القيد</th>
+          <th>التاريخ</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for adj in adjustments %}
+        <tr>
+          <td>{{ adj.pk }}</td>
+          <td>{{ adj.get_item_type_display }}</td>
+          <td>{{ adj.item_name }}</td>
+          <td>{{ adj.quantity_before }}</td>
+          <td>{{ adj.quantity_after }}</td>
+          <td class="{% if adj.quantity_delta >= 0 %}d-pos{% else %}d-neg{% endif %}">{{ adj.quantity_delta }}</td>
+          <td>{{ adj.unit_cost|floatformat:2 }}</td>
+          <td class="{% if adj.value_delta >= 0 %}d-pos{% else %}d-neg{% endif %}">{{ adj.value_delta|floatformat:2 }}</td>
+          <td>{{ adj.reason }}</td>
+          <td>{% if adj.entry %}#{{ adj.entry.number }}{% else %}—{% endif %}</td>
+          <td>{{ adj.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:#667">لا توجد تسويات مخزون مسجلة حتى الآن.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  var typeSel = document.getElementById('id_item_type');
+  var itemSel = document.getElementById('id_item_id');
+  function syncOptions(){
+    var t = typeSel.value;
+    var firstVisible = null;
+    for (var i = 0; i < itemSel.options.length; i++) {
+      var opt = itemSel.options[i];
+      var show = opt.getAttribute('data-type') === t;
+      opt.hidden = !show;
+      opt.disabled = !show;
+      if (show && !firstVisible) firstVisible = opt;
+    }
+    if (firstVisible) itemSel.value = firstVisible.value;
+  }
+  typeSel.addEventListener('change', syncOptions);
+  syncOptions();
+})();
+</script>
+{% endblock %}

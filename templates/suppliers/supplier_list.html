@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% block title %}الموردون - الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f4f7f6;
+            color: #222;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1400px;
+            margin: 30px auto;
+        }
+
+        .header {
+            background: #087f5b;
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            margin: 0;
+            opacity: .9;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #087f5b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #066b4d;
+        }
+
+        .search-box {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search-box form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .table-box {
+            background: white;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th {
+            background: #087f5b;
+            color: white;
+            padding: 14px;
+            text-align: center;
+        }
+
+        td {
+            padding: 13px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8faf9;
+        }
+
+        .actions-cell {
+            white-space: nowrap;
+        }
+
+        .btn-view {
+            background: #e7f5ef;
+            color: #087f5b;
+        }
+
+        .btn-edit {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .btn-delete {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 50px;
+            color: #777;
+        }
+
+        .amount {
+            font-weight: bold;
+        }
+
+        .remaining {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <div class="header">
+
+        <h1>الموردون</h1>
+
+        <p>
+            إدارة الموردين ومتابعة المشتريات والمبالغ المستحقة
+        </p>
+
+    </div>
+
+
+    <div class="actions">
+
+        <a href="{% url 'suppliers:supplier_create' %}"
+           class="btn btn-primary">
+
+            + إضافة مورد جديد
+
+        </a>
+
+    </div>
+
+
+    <div class="search-box">
+
+        <form method="get">
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                placeholder="ابحث باسم المورد أو الشركة أو الهاتف..."
+            >
+
+            <button
+                type="submit"
+                class="btn btn-primary">
+
+                بحث
+
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <div class="table-box">
+
+        {% if suppliers %}
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>المورد</th>
+
+                    <th>الشركة</th>
+
+                    <th>الهاتف</th>
+
+                    <th>عدد المشتريات</th>
+
+                    <th>إجمالي المشتريات</th>
+
+                    <th>المدفوع</th>
+
+                    <th>المتبقي</th>
+
+                    <th>الإجراءات</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for supplier in suppliers %}
+
+                <tr>
+
+                    <td>
+                        {{ supplier.name }}
+                    </td>
+
+                    <td>
+                        {{ supplier.company|default:"-" }}
+                    </td>
+
+                    <td>
+                        {{ supplier.phone|default:"-" }}
+                    </td>
+
+                    <td>
+                        {{ supplier.purchase_count }}
+                    </td>
+
+                    <td class="amount">
+                        {{ supplier.total_purchases }}
+                    </td>
+
+                    <td>
+                        {{ supplier.total_paid }}
+                    </td>
+
+                    <td class="remaining">
+                        {{ supplier.total_remaining }}
+                    </td>
+
+                    <td class="actions-cell">
+
+                        <a
+                            href="{% url 'suppliers:supplier_detail' supplier.id %}"
+                            class="btn btn-view">
+
+                            تفاصيل
+
+                        </a>
+
+                        <a
+                            href="{% url 'suppliers:supplier_edit' supplier.id %}"
+                            class="btn btn-edit">
+
+                            تعديل
+
+                        </a>
+
+                        <form
+                            method="post"
+                            action="{% url 'suppliers:supplier_delete' supplier.id %}"
+                            style="display:inline;">
+
+                            {% csrf_token %}
+
+                            <button
+                                type="submit"
+                                class="btn btn-delete"
+                                onclick="return confirm('هل أنت متأكد من حذف المورد؟');">
+
+                                حذف
+
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty">
+
+            لا يوجد موردون حتى الآن.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

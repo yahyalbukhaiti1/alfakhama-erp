@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}التنبيهات والإشعارات - الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+.nt-wrap{max-width:1240px;margin:0 auto}
+.nt-head{background:#087f5b;color:#fff;padding:22px;border-radius:14px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.nt-head h1{margin:0 0 6px;font-size:22px}
+.nt-head p{margin:0;opacity:.92;font-size:14px}
+.nt-badge{background:#fff;color:#087f5b;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.nt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.nt-card{background:#fff;border-radius:12px;border:1px solid #e6ecea;overflow:hidden}
+.nt-card h2{margin:0;padding:13px 16px;font-size:15px;background:#f7faf9;border-bottom:1px solid #edf2f0;display:flex;justify-content:space-between;align-items:center}
+.nt-card h2 span{background:#e6ecea;color:#2c3a35;padding:2px 9px;border-radius:999px;font-size:12px}
+.nt-card.warn h2 span{background:#fff3bf;color:#8f5e00}
+.nt-card.danger h2 span{background:#ffe3e3;color:#c92a2a}
+.nt-list{list-style:none;margin:0;padding:0}
+.nt-list li{padding:11px 16px;border-bottom:1px solid #f0f4f2;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.nt-list li:last-child{border-bottom:none}
+.nt-list a{color:#087f5b;text-decoration:none;font-weight:600}
+.nt-empty{padding:20px;color:#778;font-size:13px;text-align:center}
+.qty-zero{color:#c92a2a;font-weight:700}
+.qty-low{color:#b45309;font-weight:700}
+</style>{% endblock %}
+{% block content %}
+<div class="nt-wrap" dir="rtl">
+  <div class="nt-head">
+    <div>
+      <h1>التنبيهات والإشعارات التشغيلية</h1>
+      <p>متابعة المخزون المنخفض (≤ {{ low_stock_threshold }})، ديون العملاء، مستحقات الموردين، وأوامر الصيانة النشطة</p>
+    </div>
+    <div class="nt-badge">إجمالي التنبيهات: {{ total_alerts }}</div>
+  </div>
+
+  <div class="nt-grid">
+    <div class="nt-card danger">
+      <h2>ديون العملاء المستحقة <span>{{ customer_debts|length }}</span></h2>
+      {% if customer_debts %}
+      <ul class="nt-list">
+        {% for c in customer_debts %}
+        <li>
+          <a href="{% url 'customers:detail' c.pk %}">{{ c.name }}</a>
+          <strong class="qty-zero">{{ c.balance|floatformat:2 }}</strong>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="nt-empty">لا توجد ديون مستحقة على العملاء حاليًا.</div>{% endif %}
+    </div>
+
+    <div class="nt-card warn">
+      <h2>مستحقات الموردين <span>{{ supplier_dues|length }}</span></h2>
+      {% if supplier_dues %}
+      <ul class="nt-list">
+        {% for s in supplier_dues %}
+        <li>
+          <a href="{% url 'suppliers:supplier_detail' s.pk %}">{{ s.name }}</a>
+          <strong class="qty-low">{{ s.balance|floatformat:2 }}</strong>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="nt-empty">لا توجد مستحقات معلقة للموردين.</div>{% endif %}
+    </div>
+
+    <div class="nt-card warn">
+      <h2>جوالات منخفضة المخزون <span>{{ low_products|length }}</span></h2>
+      {% if low_products %}
+      <ul class="nt-list">
+        {% for p in low_products %}
+        <li>
+          <span>{{ p.name }}</span>
+          <strong class="{% if p.quantity == 0 %}qty-zero{% else %}qty-low{% endif %}">الكمية: {{ p.quantity }}</strong>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="nt-empty">مخزون الجوالات في مستوى جيد.</div>{% endif %}
+    </div>
+
+    <div class="nt-card warn">
+      <h2>إكسسوارات منخفضة المخزون <span>{{ low_accessories|length }}</span></h2>
+      {% if low_accessories %}
+      <ul class="nt-list">
+        {% for a in low_accessories %}
+        <li>
+          <span>{{ a.name }}</span>
+          <strong class="{% if a.quantity == 0 %}qty-zero{% else %}qty-low{% endif %}">الكمية: {{ a.quantity }}</strong>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="nt-empty">مخزون الإكسسوارات في مستوى جيد.</div>{% endif %}
+    </div>
+
+    <div class="nt-card">
+      <h2>أوامر صيانة نشطة <span>{{ active_repairs|length }}</span></h2>
+      {% if active_repairs %}
+      <ul class="nt-list">
+        {% for r in active_repairs %}
+        <li>
+          <a href="{% url 'repairs:detail' r.pk %}">#{{ r.pk }} — {{ r.device_model|default:r }}</a>
+          <span>{{ r.get_status_display|default:r.status }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="nt-empty">لا توجد أوامر صيانة معلقة حاليًا.</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}النسخ الاحتياطي - الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+.bk-wrap{max-width:980px;margin:0 auto}
+.bk-head{background:#087f5b;color:#fff;padding:22px;border-radius:14px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.bk-head h1{margin:0 0 6px;font-size:22px}
+.bk-head p{margin:0;opacity:.92;font-size:14px}
+.bk-btn{padding:10px 18px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:600;text-decoration:none}
+.bk-white{background:#fff;color:#087f5b}
+.bk-light{background:#edf2f0;color:#1f2d29;padding:6px 12px;font-size:13px}
+.bk-card{background:#fff;border-radius:12px;border:1px solid #e6ecea;overflow-x:auto}
+table.bk-tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.bk-tbl th,table.bk-tbl td{padding:12px 14px;text-align:right;border-bottom:1px solid #edf2f0}
+table.bk-tbl th{background:#f7faf9;color:#334}
+.bk-empty{padding:28px;text-align:center;color:#667}
+</style>{% endblock %}
+{% block content %}
+<div class="bk-wrap" dir="rtl">
+  <div class="bk-head">
+    <div>
+      <h1>النسخ الاحتياطي لقاعدة البيانات (PostgreSQL)</h1>
+      <p>إنشاء نسخة احتياطية مضغوطة بصيغة custom والتحقق من سلامتها عبر pg_restore قبل اعتمادها</p>
+    </div>
+    <form method="post" action="{% url 'backup:create' %}">
+      {% csrf_token %}
+      <button type="submit" class="bk-btn bk-white" {% if not pg_dump_available %}disabled{% endif %}>+ إنشاء نسخة احتياطية الآن</button>
+    </form>
+  </div>
+
+  <div class="bk-card">
+    {% if backups %}
+    <table class="bk-tbl">
+      <thead>
+        <tr><th>اسم الملف</th><th>الحجم</th><th>تاريخ الإنشاء</th><th>تحميل</th></tr>
+      </thead>
+      <tbody>
+        {% for b in backups %}
+        <tr>
+          <td dir="ltr" style="text-align:right"><code>{{ b.name }}</code></td>
+          <td>{{ b.size_kb }} KB</td>
+          <td>{{ b.created_at|date:"Y-m-d H:i:s" }}</td>
+          <td><a class="bk-btn bk-light" href="{% url 'backup:download' b.name %}">تنزيل</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="bk-empty">لا توجد نسخ احتياطية محفوظة داخل النظام بعد.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

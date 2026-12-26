@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | الحسابات{% endblock %}
+{% block extra_css %}
+<style>
+  .cp-wrap { max-width: 1120px; margin: 0 auto; direction: rtl; }
+  .cp-head { background: {% if section == 'phones' %}#1971c2{% else %}#d97706{% endif %}; color: #fff; padding: 22px 26px; border-radius: 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .cp-head h1 { margin: 0; font-size: 24px; font-weight: 800; }
+  .cp-back { background: #fff; color: #163029; padding: 9px 16px; border-radius: 9px; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .cp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .cp-card { background: #fff; border: 1px solid #e3ebe8; border-radius: 14px; padding: 16px; }
+  .cp-card span { display: block; font-size: 13px; color: #5c6d67; margin-bottom: 6px; font-weight: 600; }
+  .cp-card strong { font-size: 22px; font-weight: 800; color: #163029; }
+  .cp-card.debt strong { color: #c92a2a; }
+  .cp-panel { background: #fff; border: 1px solid #e3ebe8; border-radius: 16px; padding: 20px; margin-bottom: 18px; overflow-x: auto; }
+  .cp-panel h2 { margin: 0 0 14px; font-size: 17px; color: #163029; }
+  .cp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end; }
+  .cp-form input { width: 100%; padding: 10px 12px; border: 1px solid #cfd9d5; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+  .cp-btn { padding: 10px 16px; border: none; border-radius: 8px; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px; }
+  table.cp-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.cp-tbl th, table.cp-tbl td { padding: 10px 12px; text-align: right; border-bottom: 1px solid #edf2f0; }
+  table.cp-tbl th { background: #f7faf9; color: #334; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="cp-wrap">
+  <div class="cp-head">
+    <h1>{{ title }}</h1>
+    <a class="cp-back" href="{% url 'finance:dashboard' %}">العودة للحسابات</a>
+  </div>
+
+  <div class="cp-grid">
+    <div class="cp-card"><span>رأس المال الحالي</span><strong>{{ current_balance|floatformat:2 }}</strong></div>
+    <div class="cp-card"><span>إجمالي الإضافات</span><strong>{{ total_added|floatformat:2 }}</strong></div>
+    <div class="cp-card"><span>إجمالي السحوبات</span><strong>{{ total_withdrawn|floatformat:2 }}</strong></div>
+    <div class="cp-card"><span>إجمالي التعويضات</span><strong>{{ total_returned|floatformat:2 }}</strong></div>
+    <div class="cp-card {% if deficit > 0 %}debt{% endif %}"><span>العجز المستحق التعويض</span><strong>{{ deficit|floatformat:2 }}</strong></div>
+  </div>
+
+  {% if can_manage_finance %}
+  <div class="cp-panel">
+    <h2>العمليات</h2>
+    <form method="post" action="{% url 'finance:quick_action' %}" class="cp-form">
+      {% csrf_token %}
+      <div>
+        <label>المبلغ</label>
+        <input type="number" name="amount" step="0.01" min="0.01" required placeholder="0.00">
+      </div>
+      <div>
+        <label>السبب</label>
+        <input type="text" name="reason" placeholder="اختياري">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="submit" name="action" value="{{ add_action }}" class="cp-btn" style="background:#087f5b">+ إضافة لرأس المال</button>
+        <button type="submit" name="action" value="{{ withdraw_action }}" class="cp-btn" style="background:#c92a2a">- سحب من رأس المال</button>
+        {% if deficit > 0 %}
+        <a href="{% url 'finance:capital_return_form' %}" class="cp-btn" style="background:#1971c2;text-decoration:none;display:inline-block">تعويض العجز</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="cp-panel">
+    <h2>سجل الحركات</h2>
+    {% if rows %}
+    <table class="cp-tbl">
+      <thead>
+        <tr><th>التاريخ</th><th>العملية</th><th>السبب / الوصف</th><th>المستخدم</th><th>المبلغ</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.date|date:"Y-m-d H:i" }}</td>
+          <td>{{ row.kind }}</td>
+          <td>{{ row.description }}</td>
+          <td>{{ row.user }}</td>
+          <td>{{ row.amount|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:#667;margin:0">لا توجد حركات مسجلة لهذا القسم بعد.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

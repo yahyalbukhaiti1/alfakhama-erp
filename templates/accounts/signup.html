@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}إنشاء حساب محل جديد | ويب ديزاين{% endblock %}
+{% block page_class %}page-auth{% endblock %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card" style="width: min(560px, 100%);">
+        <span class="auth-mark" aria-hidden="true">و</span>
+        <p class="eyebrow">ابدأ متجرك الآن</p>
+        <h1>إنشاء حساب محل جديد</h1>
+        <p class="intro">أدخل بيانات حسابك وتفاصيل محلك — ستظهر بيانات المحل تلقائياً في فواتيرك.</p>
+        {% if form.errors %}
+            <div class="message message-error" role="alert">يرجى مراجعة الحقول الموضّحة أدناه.</div>
+        {% endif %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="panel-heading" style="margin-top:8px;">
+                <h2>بيانات الدخول</h2>
+                <span class="badge-soft">الحساب</span>
+            </div>
+            <div class="form-row">
+                <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+            <div class="form-row">
+                <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+            <div class="form-row">
+                <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+            </div>
+            <div class="form-row">
+                <label for="{{ form.password_confirm.id_for_label }}">{{ form.password_confirm.label }}</label>
+                {{ form.password_confirm }}
+                {{ form.password_confirm.errors }}
+            </div>
+
+            <div class="panel-heading" style="margin-top:20px;">
+                <h2>بيانات المحل والفاتورة</h2>
+                <span class="badge-soft badge-alt">تظهر في الفاتورة</span>
+            </div>
+            <div class="form-row">
+                <label for="{{ form.shop_name.id_for_label }}">{{ form.shop_name.label }}</label>
+                {{ form.shop_name }}
+                {{ form.shop_name.errors }}
+            </div>
+            <div class="form-row">
+                <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                {{ form.phone }}
+                {{ form.phone.errors }}
+            </div>
+            <div class="form-row">
+                <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+                {{ form.address }}
+                {{ form.address.errors }}
+            </div>
+            <div class="form-row">
+                <label for="{{ form.currency.id_for_label }}">{{ form.currency.label }}</label>
+                {{ form.currency }}
+                {{ form.currency.errors }}
+            </div>
+            <div class="form-row">
+                <label for="{{ form.currency_code.id_for_label }}">{{ form.currency_code.label }}</label>
+                {{ form.currency_code }}
+                {{ form.currency_code.errors }}
+            </div>
+            <div class="form-row">
+                <label for="{{ form.invoice_footer.id_for_label }}">{{ form.invoice_footer.label }}</label>
+                {{ form.invoice_footer }}
+                {{ form.invoice_footer.errors }}
+            </div>
+
+            <button class="button button-primary" type="submit">إنشاء الحساب وبدء الاستخدام</button>
+        </form>
+        <p class="auth-note">لديك حساب بالفعل؟ <a href="{% url 'accounts:login' %}"><strong>تسجيل الدخول</strong></a></p>
+    </div>
+</section>
+{% endblock %}

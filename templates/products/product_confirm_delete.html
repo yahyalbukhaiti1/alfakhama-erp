@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}حذف الجوال | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+body {
+            margin: 0;
+            background: #f4f7f5;
+            font-family: Arial, Tahoma, sans-serif;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 100px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .warning {
+            color: #9b2c2c;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .buttons {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button,
+        a {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .delete {
+            background: #9b2c2c;
+            color: white;
+        }
+
+        .cancel {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <div class="card">
+
+        <div class="warning">
+            هل أنت متأكد من حذف هذا الجوال؟
+        </div>
+
+        <h2>
+            {{ product.name }}
+        </h2>
+
+        <p>
+            الشركة: {{ product.brand.name }}
+        </p>
+
+        <p>
+            اللون: {{ product.color }}
+        </p>
+
+        <p>
+            السعة: {{ product.storage }}
+        </p>
+
+        <div class="buttons">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <button
+                    type="submit"
+                    class="delete"
+                >
+                    نعم، احذف
+                </button>
+
+            </form>
+
+            <a
+                href="{% url 'products:list' %}"
+                class="cancel"
+            >
+                إلغاء
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

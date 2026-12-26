@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}تحويل بين الحسابات | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">تحويل داخلي</p><h1>تحويل بين الصندوق والبنك</h1></div></section>
+<section class="stats-grid">
+    <article class="stat-card"><span class="stat-label">الصندوق</span><strong class="stat-value">{{ balances.cash|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">الحسابات البنكية</span><strong class="stat-value">{{ balances.bank|floatformat:2 }}</strong></article>
+</section>
+<section class="panel finance-form-panel">
+    <p class="muted">التحويل لا يُسجل إيرادًا ولا مصروفًا.</p>
+    <form method="post" action="{% url 'finance:liquidity_transfer_create' %}">
+        {% csrf_token %}
+        {{ form.request_id }}
+        {{ form.non_field_errors }}
+        <div class="form-row"><label for="{{ form.source.id_for_label }}">{{ form.source.label }}</label>{{ form.source }}{{ form.source.errors }}</div>
+        <div class="form-row"><label for="{{ form.destination.id_for_label }}">{{ form.destination.label }}</label>{{ form.destination }}{{ form.destination.errors }}</div>
+        <div class="form-row"><label for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>{{ form.amount }}{{ form.amount.errors }}</div>
+        <div class="form-row"><label for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>{{ form.reason }}{{ form.reason.errors }}</div>
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">تسجيل التحويل</button>
+            <a class="button button-quiet" href="{% url 'finance:dashboard' %}">إلغاء</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

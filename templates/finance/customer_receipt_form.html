@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}تحصيل من عميل | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">تسوية ذمم العملاء</p><h1>تحصيل من عميل</h1></div></section>
+<section class="stats-grid">
+    <article class="stat-card"><span class="stat-label">إجمالي ديون العملاء</span><strong class="stat-value">{{ balances.receivables|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">الصندوق قبل التحصيل</span><strong class="stat-value">{{ balances.cash|floatformat:2 }}</strong></article>
+</section>
+<section class="panel finance-form-panel">
+    <p class="muted">يُوزّع التحصيل تلقائيًا على أقدم فواتير ومبيعات وصيانات العميل، مع تحديث أرصدتها وسجل القيد.</p>
+    <form method="post" action="{% url 'finance:customer_receipt_create' %}">
+        {% csrf_token %}
+        {{ form.request_id }}
+        {{ form.non_field_errors }}
+        <div class="form-row"><label for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>{{ form.customer }}{{ form.customer.errors }}</div>
+        <div class="form-row"><label for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>{{ form.amount }}{{ form.amount.errors }}</div>
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">تسجيل التحصيل</button>
+            <a class="button button-quiet" href="{% url 'finance:dashboard' %}">إلغاء</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

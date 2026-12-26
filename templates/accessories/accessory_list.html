@@ -1,0 +1,762 @@
+{% extends "base.html" %}
+{% block title %}الإكسسوارات | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+
+        /* =========================
+           Header
+        ========================== */
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.06);
+        }
+
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+
+        h1 {
+            margin: 0;
+            font-size: 28px;
+            color: #0a2621;
+        }
+
+
+        .header p {
+            margin: 8px 0 0;
+            color: #6b7280;
+        }
+
+
+        /* =========================
+           Buttons
+        ========================== */
+
+        .buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+
+        .btn {
+            display: inline-block;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: .2s;
+        }
+
+
+        .btn:hover {
+            transform: translateY(-1px);
+            opacity: .9;
+        }
+
+
+        .btn-primary {
+            background: #176b55;
+            color: white;
+        }
+
+
+        .btn-sales {
+            background: #c89f4e;
+            color: white;
+        }
+
+
+        .btn-edit {
+            background: #c89f4e;
+            color: white;
+        }
+
+
+        .btn-delete {
+            background: #9b2c2c;
+            color: white;
+        }
+
+
+        .btn-cancel {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+
+        .btn-sale {
+            background: #176b55;
+            color: white;
+        }
+
+
+        /* =========================
+           Search
+        ========================== */
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.06);
+        }
+
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 10px;
+        }
+
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+        }
+
+
+        input:focus {
+            border-color: #176b55;
+            box-shadow: 0 0 0 3px rgba(22,163,74,.1);
+        }
+
+
+        /* =========================
+           Statistics
+        ========================== */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.06);
+        }
+
+
+        .stat-title {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+
+        .stat-number {
+            display: block;
+            margin-top: 8px;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+
+        .quantity-color {
+            color: #176b55;
+        }
+
+
+        .stock-color {
+            color: #ea580c;
+        }
+
+
+        .sales-color {
+            color: #c89f4e;
+        }
+
+
+        .profit-color {
+            color: #5c5470;
+        }
+
+
+        /* =========================
+           Table
+        ========================== */
+
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            overflow-x: auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,.06);
+        }
+
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+
+        thead {
+            background: #0a2621;
+            color: white;
+        }
+
+
+        th {
+            padding: 15px 12px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+
+
+        .product-name {
+            font-weight: bold;
+            color: #0a2621;
+        }
+
+
+        .quantity {
+            font-weight: bold;
+        }
+
+
+        .quantity-low {
+            color: #9b2c2c;
+        }
+
+
+        .quantity-ok {
+            color: #176b55;
+        }
+
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+
+
+        /* =========================
+           Messages
+        ========================== */
+
+        .message {
+            padding: 14px 18px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           Empty
+        ========================== */
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+            font-size: 18px;
+        }
+
+
+        /* =========================
+           Mobile
+        ========================== */
+
+        @media (max-width: 800px) {
+
+            body {
+                padding: 12px;
+            }
+
+
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+
+            .header-top {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+
+            h1 {
+                font-size: 23px;
+            }
+
+
+            .buttons {
+                flex-direction: column;
+            }
+
+
+            .buttons .btn {
+                text-align: center;
+            }
+
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+
+    <!-- =========================
+         الرسائل
+    ========================== -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="message">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+
+    <!-- =========================
+         رأس الصفحة
+    ========================== -->
+
+    <div class="header">
+
+        <div class="header-top">
+
+
+            <div>
+
+                <h1>
+                    🎧 الإكسسوارات
+                </h1>
+
+                <p>
+                    إدارة مخزون الإكسسوارات في الفخامة موبايل
+                </p>
+
+            </div>
+
+
+
+            <div class="buttons">
+
+                <!-- إضافة إكسسوار -->
+
+                <a
+                    href="{% url 'accessories:add' %}"
+                    class="btn btn-primary"
+                >
+                    ＋ إضافة إكسسوار
+                </a>
+
+
+                <!-- مبيعات الإكسسوارات -->
+
+                <a
+                    href="{% url 'accessories:sales' %}"
+                    class="btn btn-sales"
+                >
+                    💰 مبيعات الإكسسوارات
+                </a>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         الإحصائيات
+    ========================== -->
+
+    <div class="stats">
+
+
+        <!-- إجمالي الكمية -->
+
+        <div class="stat-card">
+
+            <span class="stat-title">
+                إجمالي الكمية
+            </span>
+
+            <span class="stat-number quantity-color">
+                {{ total_quantity }}
+            </span>
+
+        </div>
+
+
+
+        <!-- قيمة المخزون -->
+
+        <div class="stat-card">
+
+            <span class="stat-title">
+                قيمة المخزون بسعر الشراء
+            </span>
+
+            <span class="stat-number stock-color">
+                {{ stock_buy_value }}
+            </span>
+
+        </div>
+
+
+
+        <!-- المبيعات -->
+
+        <div class="stat-card">
+
+            <span class="stat-title">
+                مبيعات الإكسسوارات
+            </span>
+
+            <span class="stat-number sales-color">
+                {{ total_sales }}
+            </span>
+
+            <a
+                href="{% url 'accessories:sales' %}"
+                class="btn btn-sales"
+                style="margin-top: 10px; padding: 7px 12px; font-size: 12px;"
+            >
+                عرض المبيعات
+            </a>
+
+        </div>
+
+
+
+        <!-- الأرباح -->
+
+        <div class="stat-card">
+
+            <span class="stat-title">
+                أرباح الإكسسوارات
+            </span>
+
+            <span class="stat-number profit-color">
+                {{ total_profit }}
+            </span>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =========================
+         البحث
+    ========================== -->
+
+    <div class="search-box">
+
+        <form
+            method="get"
+            class="search-form"
+        >
+
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                placeholder="ابحث باسم الإكسسوار..."
+            >
+
+
+            <button
+                type="submit"
+                class="btn btn-primary"
+            >
+                🔍 بحث
+            </button>
+
+
+            <a
+                href="{% url 'accessories:list' %}"
+                class="btn btn-cancel"
+            >
+                إلغاء
+            </a>
+
+
+        </form>
+
+    </div>
+
+
+
+    <!-- =========================
+         جدول الإكسسوارات
+    ========================== -->
+
+    <div class="table-container">
+
+
+        {% if accessories %}
+
+
+            <table>
+
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th>
+                            اسم الإكسسوار
+                        </th>
+
+                        <th>
+                            سعر الشراء
+                        </th>
+
+                        <th>
+                            سعر البيع
+                        </th>
+
+                        <th>
+                            الكمية
+                        </th>
+
+                        <th>
+                            ملاحظات
+                        </th>
+
+                        <th>
+                            الإجراءات
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+
+                <tbody>
+
+
+                    {% for accessory in accessories %}
+
+
+                        <tr>
+
+
+                            <td>
+                                {{ forloop.counter }}
+                            </td>
+
+
+                            <td class="product-name">
+                                {{ accessory.name }}
+                            </td>
+
+
+                            <td>
+                                {{ accessory.buy_price }}
+                            </td>
+
+
+                            <td>
+                                {{ accessory.sell_price }}
+                            </td>
+
+
+                            <td>
+
+
+                                {% if accessory.quantity <= 2 %}
+
+                                    <span class="quantity quantity-low">
+                                        {{ accessory.quantity }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="quantity quantity-ok">
+                                        {{ accessory.quantity }}
+                                    </span>
+
+                                {% endif %}
+
+
+                            </td>
+
+
+                            <td>
+                                {{ accessory.notes|default:"-" }}
+                            </td>
+
+
+                            <td>
+
+
+                                <div class="actions">
+
+
+                                    <!-- بيع -->
+
+                                    {% if accessory.quantity > 0 %}
+
+                                        <a
+                                            href="{% url 'accessories:sale_add_for_accessory' accessory.id %}"
+                                            class="btn btn-sale"
+                                        >
+                                            💰 بيع
+                                        </a>
+
+                                    {% endif %}
+
+
+
+                                    <!-- تعديل -->
+
+                                    <a
+                                        href="{% url 'accessories:edit' accessory.id %}"
+                                        class="btn btn-edit"
+                                    >
+                                        تعديل
+                                    </a>
+
+
+
+                                    <!-- حذف -->
+
+                                    <a
+                                        href="{% url 'accessories:delete' accessory.id %}"
+                                        class="btn btn-delete"
+                                    >
+                                        حذف
+                                    </a>
+
+
+                                </div>
+
+
+                            </td>
+
+
+                        </tr>
+
+
+                    {% endfor %}
+
+
+                </tbody>
+
+
+            </table>
+
+
+        {% else %}
+
+
+            <div class="empty">
+
+                📦 لا توجد إكسسوارات حاليًا.
+
+                <br><br>
+
+
+                <a
+                    href="{% url 'accessories:add' %}"
+                    class="btn btn-primary"
+                >
+                    ＋ إضافة أول إكسسوار
+                </a>
+
+
+            </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+</div>
+{% endblock %}

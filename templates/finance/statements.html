@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}القوائم المالية | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">تقارير دفتر الأستاذ العام</p>
+        <h1>القوائم المالية</h1>
+    </div>
+</section>
+<section class="panel finance-form-panel">
+    <form method="get">
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">عرض التقرير</button>
+            {% if statements %}
+            <a class="button button-quiet" href="?period={{ selected_period }}&year={{ selected_year }}{% if selected_period == 'month' %}&month={{ selected_month }}{% endif %}&format=xlsx">تنزيل Excel</a>
+            {% endif %}
+            <a class="button button-quiet" href="{% url 'finance:dashboard' %}">رجوع</a>
+        </div>
+    </form>
+</section>
+
+{% if statements %}
+<section class="stats-grid">
+    <article class="stat-card"><span class="stat-label">إجمالي الإيرادات</span><strong class="stat-value">{{ statements.income_statement.revenue_total|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">إجمالي التكاليف والمصروفات</span><strong class="stat-value">{{ statements.income_statement.expense_total|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">صافي ربح الفترة</span><strong class="stat-value">{{ statements.income_statement.net_income|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">إجمالي الأصول</span><strong class="stat-value">{{ statements.balance_sheet.asset_total|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">فرق توازن الميزانية</span><strong class="stat-value">{{ statements.balance_sheet.difference|floatformat:2 }}</strong></article>
+</section>
+
+<section class="panel">
+    <div class="panel-heading"><h2>ميزان المراجعة حتى {{ statements.end_date|date:"Y-m-d" }}</h2></div>
+    <div class="table-container">
+        <table>
+            <thead><tr><th>رمز الحساب</th><th>الحساب</th><th>مدين</th><th>دائن</th></tr></thead>
+            <tbody>
+                {% for row in statements.trial_balance %}
+                {% if row.debit or row.credit %}
+                <tr><td>{{ row.account.code }}</td><td>{{ row.account.name }}</td><td>{{ row.debit|floatformat:2 }}</td><td>{{ row.credit|floatformat:2 }}</td></tr>
+                {% endif %}
+                {% endfor %}
+                <tr><th colspan="2">الإجمالي</th><th>{{ statements.trial_balance_debit|floatformat:2 }}</th><th>{{ statements.trial_balance_credit|floatformat:2 }}</th></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-heading"><h2>الأرباح والخسائر</h2></div>
+    <div class="table-container">
+        <table>
+            <thead><tr><th>الإيرادات</th><th>المبلغ</th></tr></thead>
+            <tbody>
+                {% for row in statements.income_statement.revenues %}<tr><td>{{ row.account.name }}</td><td>{{ row.amount|floatformat:2 }}</td></tr>{% endfor %}
+                <tr><th>إجمالي الإيرادات</th><th>{{ statements.income_statement.revenue_total|floatformat:2 }}</th></tr>
+            </tbody>
+        </table>
+        <table>
+            <thead><tr><th>التكاليف والمصروفات</th><th>المبلغ</th></tr></thead>
+            <tbody>
+                {% for row in statements.income_statement.expenses %}<tr><td>{{ row.account.name }}</td><td>{{ row.amount|floatformat:2 }}</td></tr>{% endfor %}
+                <tr><th>إجمالي التكاليف والمصروفات</th><th>{{ statements.income_statement.expense_total|floatformat:2 }}</th></tr>
+                <tr><th>صافي الربح</th><th>{{ statements.income_statement.net_income|floatformat:2 }}</th></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-heading"><h2>الميزانية العمومية حتى {{ statements.end_date|date:"Y-m-d" }}</h2></div>
+    <div class="table-container">
+        <table>
+            <thead><tr><th>الأصول</th><th>المبلغ</th></tr></thead>
+            <tbody>
+                {% for row in statements.balance_sheet.assets %}<tr><td>{{ row.account.name }}</td><td>{{ row.amount|floatformat:2 }}</td></tr>{% endfor %}
+                <tr><th>إجمالي الأصول</th><th>{{ statements.balance_sheet.asset_total|floatformat:2 }}</th></tr>
+            </tbody>
+        </table>
+        <table>
+            <thead><tr><th>الالتزامات وحقوق الملكية</th><th>المبلغ</th></tr></thead>
+            <tbody>
+                {% for row in statements.balance_sheet.liabilities %}<tr><td>{{ row.account.name }}</td><td>{{ row.amount|floatformat:2 }}</td></tr>{% endfor %}
+                {% for row in statements.balance_sheet.equity %}<tr><td>{{ row.account.name }}</td><td>{{ row.amount|floatformat:2 }}</td></tr>{% endfor %}
+                <tr><td>الأرباح المحتجزة</td><td>{{ statements.balance_sheet.retained_earnings|floatformat:2 }}</td></tr>
+                <tr><th>إجمالي الالتزامات وحقوق الملكية</th><th>{{ statements.balance_sheet.liability_total|add:statements.balance_sheet.equity_total|floatformat:2 }}</th></tr>
+            </tbody>
+        </table>
+        <p class="muted">حالة التوازن: {% if statements.balance_sheet.balanced %}متوازنة{% else %}تحتاج مراجعة{% endif %}</p>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-heading"><h2>التدفقات النقدية للفترة</h2></div>
+    <div class="stats-grid">
+        <article class="stat-card"><span class="stat-label">التشغيلية</span><strong class="stat-value">{{ statements.cash_flow.operating|floatformat:2 }}</strong></article>
+        <article class="stat-card"><span class="stat-label">الاستثمارية</span><strong class="stat-value">{{ statements.cash_flow.investing|floatformat:2 }}</strong></article>
+        <article class="stat-card"><span class="stat-label">التمويلية</span><strong class="stat-value">{{ statements.cash_flow.financing|floatformat:2 }}</strong></article>
+        <article class="stat-card"><span class="stat-label">صافي التغير</span><strong class="stat-value">{{ statements.cash_flow.net_change|floatformat:2 }}</strong></article>
+        <article class="stat-card"><span class="stat-label">النقدية أول الفترة</span><strong class="stat-value">{{ statements.cash_flow.opening_cash|floatformat:2 }}</strong></article>
+        <article class="stat-card"><span class="stat-label">النقدية آخر الفترة</span><strong class="stat-value">{{ statements.cash_flow.closing_cash|floatformat:2 }}</strong></article>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

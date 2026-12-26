@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+{% block title %}التصدير إلى Excel | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .topbar {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .topbar p {
+            margin: 8px 0 0;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 15px;
+            background: #0a2621;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .section h2 {
+            margin: 0 0 20px;
+            font-size: 19px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .button {
+            display: block;
+            padding: 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .green {
+            background: #176b55;
+        }
+
+        .blue {
+            background: #c89f4e;
+        }
+
+        .purple {
+            background: #5c5470;
+        }
+
+        .orange {
+            background: #ea580c;
+        }
+
+        .dark {
+            background: #374151;
+        }
+
+        .icon {
+            display: block;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            display: block;
+            font-size: 11px;
+            font-weight: normal;
+            margin-top: 6px;
+            opacity: 0.9;
+        }
+
+        .date-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        .submit {
+            border: none;
+            cursor: pointer;
+            padding: 13px 22px;
+            border-radius: 9px;
+            background: #176b55;
+            color: white;
+            font-weight: bold;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 13px;
+        }
+
+        .submit:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 800px) {
+
+            .buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .date-form {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 500px) {
+
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+
+    <!-- العنوان -->
+
+    <div class="topbar">
+
+        <h1>
+            📊 التصدير إلى Excel
+        </h1>
+
+        <p>
+            تصدير بيانات المحل حسب الفترة التي تريدها.
+        </p>
+
+        <a
+            href="{% url 'dashboard:home' %}"
+            class="back"
+        >
+            ← العودة إلى لوحة التحكم
+        </a>
+
+    </div>
+
+
+    <!-- المبيعات -->
+
+    <div class="section">
+
+        <h2>
+            💰 تصدير المبيعات
+        </h2>
+
+        <div class="buttons">
+
+
+            <!-- اليوم -->
+
+            <a
+                href="{% url 'import_export:export_sales_today' %}"
+                class="button green"
+            >
+
+                <span class="icon">
+                    📅
+                </span>
+
+                مبيعات اليوم
+
+                <span class="description">
+                    جميع مبيعات اليوم الحالي
+                </span>
+
+            </a>
+
+
+            <!-- الشهر -->
+
+            <a
+                href="{% url 'import_export:export_sales_month' %}"
+                class="button blue"
+            >
+
+                <span class="icon">
+                    🗓️
+                </span>
+
+                مبيعات الشهر
+
+                <span class="description">
+                    جميع مبيعات الشهر الحالي
+                </span>
+
+            </a>
+
+
+            <!-- السنة -->
+
+            <a
+                href="{% url 'import_export:export_sales_year' %}"
+                class="button purple"
+            >
+
+                <span class="icon">
+                    📆
+                </span>
+
+                مبيعات السنة
+
+                <span class="description">
+                    جميع مبيعات السنة الحالية
+                </span>
+
+            </a>
+
+
+            <!-- الكل -->
+
+            <a
+                href="{% url 'import_export:export_sales' %}"
+                class="button orange"
+            >
+
+                <span class="icon">
+                    📊
+                </span>
+
+                كل المبيعات
+
+                <span class="description">
+                    جميع المبيعات الموجودة
+                </span>
+
+            </a>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- من تاريخ إلى تاريخ -->
+
+    <div class="section">
+
+        <h2>
+            🗓️ تصدير حسب فترة محددة
+        </h2>
+
+        <form
+            method="get"
+            action="{% url 'import_export:export_sales_date_range' %}"
+        >
+
+            <div class="date-form">
+
+
+                <div class="field">
+
+                    <label for="start_date">
+                        تاريخ البداية
+                    </label>
+
+                    <input
+                        type="date"
+                        id="start_date"
+                        name="start_date"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="end_date">
+                        تاريخ النهاية
+                    </label>
+
+                    <input
+                        type="date"
+                        id="end_date"
+                        name="end_date"
+                        required
+                    >
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="submit"
+                >
+                    📥 تصدير الفترة إلى Excel
+                </button>
+
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- المنتجات -->
+
+    <div class="section">
+
+        <h2>
+            📦 تصدير المخزون
+        </h2>
+
+        <div class="buttons">
+
+
+            <a
+                href="{% url 'import_export:export_products' %}"
+                class="button green"
+            >
+
+                <span class="icon">
+                    📱
+                </span>
+
+                تصدير الجوالات
+
+                <span class="description">
+                    جميع الجوالات الموجودة في المخزون
+                </span>
+
+            </a>
+
+
+        </div>
+
+    </div>
+
+
+</div>
+{% endblock %}

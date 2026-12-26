@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}تسجيل سحب | الفخامة موبايل{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">حركة مالية موثقة</p><h1>تسجيل سحب</h1></div>
+</section>
+<section class="stats-grid">
+    <article class="stat-card"><span class="stat-label">الصندوق</span><strong class="stat-value">{{ balances.cash|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">الأرباح المتاحة</span><strong class="stat-value">{{ balances.profit_available|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">عجز رأس مال الجوالات</span><strong class="stat-value">{{ balances.phone_deficit|floatformat:2 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">عجز رأس مال الإكسسوارات</span><strong class="stat-value">{{ balances.accessory_deficit|floatformat:2 }}</strong></article>
+</section>
+<section class="panel finance-form-panel">
+    <p class="muted">عند اختيار رأس مال نشاط، تُستخدم الأرباح المتاحة أولًا، ويُسجل المتبقي عجزًا على رأس المال.</p>
+    <form method="post" action="{% url 'finance:withdrawal_create' %}">
+        {% csrf_token %}
+        {{ form.request_id }}
+        {{ form.non_field_errors }}
+        <div class="form-row"><label for="{{ form.source.id_for_label }}">{{ form.source.label }}</label>{{ form.source }}{{ form.source.errors }}</div>
+        <div class="form-row"><label for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>{{ form.amount }}{{ form.amount.errors }}</div>
+        <div class="form-row"><label for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>{{ form.reason }}{{ form.reason.errors }}</div>
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">تسجيل السحب</button>
+            <a class="button button-quiet" href="{% url 'finance:dashboard' %}">إلغاء</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

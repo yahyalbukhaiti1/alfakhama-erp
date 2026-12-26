@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% block title %}التقرير الشهري | الفخامة موبايل{% endblock %}
+{% block extra_css %}<style>
+* { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f4f7f5;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .header, .filter, .summary {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+            color: #176b55;
+            font-size: 25px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #6b7280;
+            line-height: 1.8;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 13px 18px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-green {
+            background: #176b55;
+            color: white;
+        }
+
+        .btn-gray {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border-right: 5px solid #176b55;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .card-title {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .card-value {
+            display: block;
+            margin-top: 12px;
+            font-size: 25px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .blue { color: #c89f4e; }
+        .green { color: #176b55; }
+        .purple { color: #5c5470; }
+        .red { color: #9b2c2c; }
+        .orange { color: #ea580c; }
+
+        .summary h2 {
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid #edf0ed;
+        }
+
+        .row:last-child { border-bottom: none; }
+
+        .row span { color: #4b5563; }
+
+        .net-row {
+            margin-top: 10px;
+            padding: 18px;
+            border-radius: 10px;
+            background: #ecfdf5;
+        }
+
+        .net-row span, .net-row strong {
+            color: #176b55;
+            font-weight: bold;
+            font-size: 19px;
+        }
+
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 650px) {
+            .container { padding: 12px; }
+            .filter-grid, .cards { grid-template-columns: 1fr; }
+            .header, .filter, .summary { padding: 17px; }
+            .card-value { font-size: 23px; }
+        }
+
+        @media print {
+            body { background: white; }
+            .filter, .links { display: none; }
+            .container { max-width: none; padding: 0; }
+            .header, .summary, .card { box-shadow: none; }
+        }
+
+body { margin: 0 !important; padding: 0 !important; background: var(--canvas) !important; color: var(--ink) !important; font-family: inherit !important; }
+
+.page-shell > .container, .page-shell > .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.page-shell .header { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.page-shell .header h1, .page-shell .header h2 { color: var(--green-dark); }
+.page-shell .card, .page-shell .summary, .page-shell .filter, .page-shell .report-card { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page-shell .table-container, .page-shell .table-responsive { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.page-shell table { width: 100%; border-collapse: collapse; }
+.page-shell th { color: var(--green-dark); background: var(--green-soft); }
+.page-shell td, .page-shell th { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: right; }
+.page-shell input, .page-shell select, .page-shell textarea { max-width: 100%; border-radius: 9px; }
+.page-shell input[type=submit], .page-shell button[type=submit] { border-radius: 9px; }
+.page-shell a:not([class]) { color: var(--green); }
+</style>{% endblock %}
+{% block content %}
+<div class="container">
+
+    <header class="header">
+        <h1>📊 التقرير المالي الشهري</h1>
+        <p>الفخامة موبايل — ملخص المبيعات والأرباح والمصروفات.</p>
+    </header>
+
+    <section class="filter">
+        <form method="get">
+            <div class="filter-grid">
+
+                <div class="field">
+                    {{ form.date_from.label_tag }}
+                    {{ form.date_from }}
+                </div>
+
+                <div class="field">
+                    {{ form.date_to.label_tag }}
+                    {{ form.date_to }}
+                </div>
+
+                <button type="submit" class="btn btn-green">
+                    عرض التقرير
+                </button>
+
+            </div>
+            {{ form.non_field_errors }}
+        </form>
+
+        <p style="color:#6b7280;font-size:13px;margin-bottom:0;">
+            اختر بداية الشهر ونهايته لعرض حساباته. عند فتح الصفحة دون تحديد
+            تواريخ، ستعتمد الأرقام على طريقة التصفية الحالية في النظام.
+        </p>
+    </section>
+
+    <section class="cards">
+
+        <div class="card">
+            <span class="card-title">📱 مبيعات الجوالات</span>
+            <strong class="card-value blue">{{ phone_sales|default:"0.00" }}</strong>
+        </div>
+
+        <div class="card">
+            <span class="card-title">💰 أرباح الجوالات</span>
+            <strong class="card-value green">{{ phone_profit|default:"0.00" }}</strong>
+        </div>
+
+        <div class="card">
+            <span class="card-title">🎧 مبيعات الإكسسوارات</span>
+            <strong class="card-value blue">{{ accessory_sales|default:"0.00" }}</strong>
+        </div>
+
+        <div class="card">
+            <span class="card-title">💵 أرباح الإكسسوارات</span>
+            <strong class="card-value green">{{ accessory_profit|default:"0.00" }}</strong>
+        </div>
+
+        <div class="card">
+            <span class="card-title">🔧 أرباح الصيانة والبرمجة</span>
+            <strong class="card-value purple">{{ repair_profit|default:"0.00" }}</strong>
+        </div>
+
+        <div class="card">
+            <span class="card-title">💸 مصروفات الشهر</span>
+            <strong class="card-value red">{{ total_expenses|default:"0.00" }}</strong>
+        </div>
+
+    </section>
+
+    <section class="summary">
+        <h2>📋 الملخص النهائي</h2>
+
+        <div class="row">
+            <span>إجمالي المبيعات</span>
+            <strong>{{ total_sales|default:"0.00" }}</strong>
+        </div>
+
+        <div class="row">
+            <span>أرباح الجوالات والإكسسوارات</span>
+            <strong>{{ total_sales_profit|default:"0.00" }}</strong>
+        </div>
+
+        <div class="row">
+            <span>أرباح الصيانة والبرمجة</span>
+            <strong>{{ repair_profit|default:"0.00" }}</strong>
+        </div>
+
+        <div class="row">
+            <span>إجمالي الربح قبل المصروفات</span>
+            <strong>{{ gross_profit|default:"0.00" }}</strong>
+        </div>
+
+        <div class="row">
+            <span>المصروفات</span>
+            <strong class="red">- {{ total_expenses|default:"0.00" }}</strong>
+        </div>
+
+        <div class="row net-row">
+            <span>صافي الربح</span>
+            <strong>{{ net_profit|default:"0.00" }}</strong>
+        </div>
+    </section>
+
+    <nav class="links">
+        <a href="{% url 'reports:sales' %}" class="btn btn-gray">تفاصيل المبيعات</a>
+        <a href="{% url 'reports:profits' %}" class="btn btn-gray">تفاصيل الأرباح</a>
+        <a href="{% url 'reports:repairs' %}" class="btn btn-gray">عمليات الصيانة</a>
+        <a href="{% url 'reports:expenses' %}" class="btn btn-gray">تفاصيل المصروفات</a>
+        <button onclick="window.print()" class="btn btn-green">🖨️ طباعة التقرير</button>
+    </nav>
+
+</div>
+{% endblock %}
