@@ -292,6 +292,8 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
+WHITENOISE_USE_FINDERS = True
+
 
 # =========================================================
 # MEDIA FILES
