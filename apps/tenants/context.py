@@ -42,7 +42,7 @@ def get_active_membership(request, *, required=True):
             .filter(user=user, is_active=True, shop__is_active=True)
             .order_by('pk')[:2]
         )
-        if len(memberships) == 1:
+        if memberships:
             membership = memberships[0]
             if hasattr(request, 'session'):
                 request.session[SESSION_KEY] = membership.pk
