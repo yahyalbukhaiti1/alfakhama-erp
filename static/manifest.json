@@ -1,0 +1,19 @@
+{
+  "name": "ويب ديزاين — إدارة المتجر",
+  "short_name": "ويب ديزاين",
+  "description": "نظام إدارة محلات الجوالات والصيانة والحسابات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a2621",
+  "theme_color": "#0a2621",
+  "icons": [
+    {
+      "src": "/static/img/webdesign.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
