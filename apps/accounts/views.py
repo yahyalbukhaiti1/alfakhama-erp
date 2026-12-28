@@ -101,6 +101,51 @@ def signup_view(request):
     return render(request, 'accounts/signup.html', {'form': form})
 
 
+def _send_otp_email(email, code):
+    """Send OTP via Resend HTTPS API (port 443, works on Railway) if RESEND_API_KEY is set, else Django send_mail."""
+    import json
+    import os
+    import urllib.request
+
+    subject = 'Web Design — رمز استعادة كلمة المرور'
+    body = (
+        f'رمز التحقق الخاص بك في منصة Web Design هو: {code}\n'
+        f'صلاحية الرمز 10 دقائق فقط.\n'
+        f'إذا لم تطلب تغيير كلمة المرور، تجاهل هذه الرسالة.'
+    )
+
+    resend_key = os.environ.get('RESEND_API_KEY', '').strip()
+    if resend_key:
+        from_addr = os.environ.get('RESEND_FROM_EMAIL', 'Web Design <onboarding@resend.dev>').strip()
+        payload = json.dumps({
+            'from': from_addr,
+            'to': [email],
+            'subject': subject,
+            'text': body,
+        }).encode('utf-8')
+        req = urllib.request.Request(
+            'https://api.resend.com/emails',
+            data=payload,
+            headers={
+                'Authorization': f'Bearer {resend_key}',
+                'Content-Type': 'application/json',
+            },
+            method='POST',
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            if resp.status >= 400:
+                raise RuntimeError(f'Resend API returned {resp.status}')
+        return
+
+    send_mail(
+        subject=subject,
+        message=body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[email],
+        fail_silently=False,
+    )
+
+
 def password_reset_request_view(request):
     """Send a random 6-digit OTP stored hashed in PostgreSQL (atomic, shared across workers)."""
     form = PasswordResetRequestForm(request.POST or None)
@@ -140,17 +185,7 @@ def password_reset_request_view(request):
 
         if should_send and code_to_send:
             try:
-                send_mail(
-                    subject='Web Design — رمز استعادة كلمة المرور',
-                    message=(
-                        f'رمز التحقق الخاص بك في منصة Web Design هو: {code_to_send}\n'
-                        f'صلاحية الرمز 10 دقائق فقط.\n'
-                        f'إذا لم تطلب تغيير كلمة المرور، تجاهل هذه الرسالة.'
-                    ),
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[email],
-                    fail_silently=False,
-                )
+                _send_otp_email(email, code_to_send)
             except Exception as exc:
                 logger.error('Password reset SMTP send failed (%s).', type(exc).__name__)
                 # Invalidate unsent OTP so no stale code remains active.
