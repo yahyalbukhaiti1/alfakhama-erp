@@ -147,118 +147,37 @@ def _send_otp_email(email, code):
 
 
 def password_reset_request_view(request):
-    """Send a random 6-digit OTP stored hashed in PostgreSQL (atomic, shared across workers)."""
-    form = PasswordResetRequestForm(request.POST or None)
+    """Display central Platform Admin contact instructions (no email or OTP)."""
+    return render(request, 'accounts/password_reset_request.html')
+
+
+def force_password_change_view(request):
+    """Allow an authenticated user forced after admin reset to set their own password."""
+    from django.contrib.auth import update_session_auth_hash
+    from django.contrib.auth.decorators import login_required
+    from django.contrib.auth.forms import SetPasswordForm
+    from apps.tenants.models import Shop, ShopAccessAudit
+
+    if not request.user.is_authenticated:
+        return redirect('accounts:login')
+
+    form = SetPasswordForm(request.user, request.POST or None)
     if request.method == 'POST' and form.is_valid():
-        email = form.cleaned_data['email'].strip().lower()
-        now = timezone.now()
-        code_to_send = None
-        should_send = False
-
-        with transaction.atomic():
-            record, _ = PasswordResetOTP.objects.select_for_update().get_or_create(
-                email=email,
-                defaults={
-                    'window_started_at': now,
-                    'expires_at': now,
-                    'send_count': 0,
-                    'attempts': 0,
-                    'is_used': True,
-                },
+        user = form.save()
+        update_session_auth_hash(request, user)
+        shop = getattr(request, 'shop', None) or Shop.objects.order_by('pk').first()
+        if shop is not None:
+            ShopAccessAudit.objects.create(
+                shop=shop,
+                user=user,
+                action='user_password_changed_self',
             )
-            if now - record.window_started_at >= timedelta(seconds=OTP_TTL_SECONDS):
-                record.window_started_at = now
-                record.send_count = 0
+        messages.success(request, 'تم تحديث كلمة المرور بنجاح.')
+        return redirect('dashboard:home')
 
-            if record.send_count < OTP_MAX_SENDS:
-                record.send_count += 1
-                User = get_user_model()
-                user_exists = User.objects.filter(email__iexact=email, is_active=True).exists()
-                if user_exists:
-                    code_to_send = f'{secrets.randbelow(1_000_000):06d}'
-                    record.code_hash = make_password(code_to_send)
-                    record.expires_at = now + timedelta(seconds=OTP_TTL_SECONDS)
-                    record.attempts = 0
-                    record.is_used = False
-                    should_send = True
-                record.save()
-
-        if should_send and code_to_send:
-            try:
-                _send_otp_email(email, code_to_send)
-            except Exception as exc:
-                logger.error('Password reset SMTP send failed (%s).', type(exc).__name__)
-                # Invalidate unsent OTP so no stale code remains active.
-                with transaction.atomic():
-                    PasswordResetOTP.objects.filter(email=email).update(is_used=True, code_hash='')
-                messages.error(request, 'تعذر إرسال البريد الإلكتروني حالياً. يرجى المحاولة لاحقاً أو التواصل مع الإدارة.')
-                return render(request, 'accounts/password_reset_request.html', {'form': form})
-
-        # Always show neutral message to prevent email enumeration.
-        messages.success(
-            request,
-            'إذا كان البريد الإلكتروني مسجلاً لدينا، فقد تم إرسال رمز تحقق مكوّن من 6 أرقام (صالح لمدة 10 دقائق).',
-        )
-        request.session['pw_reset_email'] = email
-        return redirect('accounts:password_reset_verify')
-
-    return render(request, 'accounts/password_reset_request.html', {'form': form})
+    return render(request, 'accounts/force_password_change.html', {'form': form})
 
 
 def password_reset_verify_view(request):
-    """Verify hashed 6-digit OTP atomically in PostgreSQL (max 5 attempts, single use)."""
-    initial = {'email': request.session.get('pw_reset_email', '')}
-    form = PasswordResetVerifyForm(request.POST or None, initial=initial)
-
-    if request.method == 'POST' and form.is_valid():
-        email = form.cleaned_data['email'].strip().lower()
-        code = form.cleaned_data['code']
-        new_password = form.cleaned_data['new_password']
-        now = timezone.now()
-
-        with transaction.atomic():
-            record = PasswordResetOTP.objects.select_for_update().filter(email=email).first()
-            if (
-                record is None
-                or record.is_used
-                or not record.code_hash
-                or now > record.expires_at
-                or record.attempts >= OTP_MAX_ATTEMPTS
-            ):
-                if record is not None:
-                    record.is_used = True
-                    record.code_hash = ''
-                    record.save(update_fields=['is_used', 'code_hash', 'updated_at'])
-                messages.error(request, 'انتهت صلاحية رمز التحقق أو تم تجاوز عدد المحاولات المسموح. اطلب رمزاً جديداً.')
-                return redirect('accounts:password_reset')
-
-            if not check_password(code, record.code_hash):
-                record.attempts += 1
-                if record.attempts >= OTP_MAX_ATTEMPTS:
-                    record.is_used = True
-                    record.code_hash = ''
-                    record.save(update_fields=['attempts', 'is_used', 'code_hash', 'updated_at'])
-                    messages.error(request, 'تم تجاوز عدد المحاولات المسموح. اطلب رمز تحقق جديداً.')
-                    return redirect('accounts:password_reset')
-                record.save(update_fields=['attempts', 'updated_at'])
-                messages.error(request, 'رمز التحقق غير صحيح. حاول مرة أخرى.')
-                return render(request, 'accounts/password_reset_verify.html', {'form': form})
-
-            User = get_user_model()
-            user = User.objects.filter(email__iexact=email, is_active=True).order_by('pk').first()
-            record.is_used = True
-            record.code_hash = ''
-            record.save(update_fields=['is_used', 'code_hash', 'updated_at'])
-            request.session.pop('pw_reset_email', None)
-
-            if user is None:
-                messages.error(request, 'تعذر إتمام الطلب. حاول مرة أخرى.')
-                return redirect('accounts:password_reset')
-
-            user.set_password(new_password)
-            user.save(update_fields=['password'])
-
-        messages.success(request, 'تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.')
-        return redirect('accounts:login')
-
-    return render(request, 'accounts/password_reset_verify.html', {'form': form})
+    """OTP verification disabled in favor of central Platform Admin password reset."""
+    return redirect('accounts:password_reset')

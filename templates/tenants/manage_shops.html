@@ -142,6 +142,22 @@
                                         <button type="submit" class="button button-quiet" style="min-height:32px;padding:4px 8px;font-size:12px;color:#9b2c2c;border-color:#ecc6c6;">إيقاف</button>
                                     </form>
                                 {% endif %}
+                                {% if r.owner %}
+                                    <details style="margin-top:6px; width:100%;">
+                                        <summary class="button button-quiet" style="min-height:30px;padding:3px 9px;font-size:12px;cursor:pointer;">إدارة كلمة المرور</summary>
+                                        <form method="post" style="margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#faf9f5;display:grid;gap:6px;min-width:220px;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="reset_user_password">
+                                            <input type="hidden" name="shop_id" value="{{ r.shop.pk }}">
+                                            <input type="hidden" name="user_id" value="{{ r.owner.pk }}">
+                                            <small class="muted"><strong>{{ r.owner.username }}</strong> • {{ r.shop.name }} • {% if r.owner.is_active %}نشط{% else %}موقوف{% endif %}</small>
+                                            <small class="muted" dir="ltr">{{ r.phone|default:"—" }} {% if r.owner.email %}• {{ r.owner.email }}{% endif %}</small>
+                                            <input type="password" name="new_password" placeholder="كلمة المرور الجديدة" required style="padding:6px 8px;">
+                                            <input type="password" name="new_password_confirm" placeholder="تأكيد كلمة المرور" required style="padding:6px 8px;">
+                                            <button type="submit" class="button button-primary" style="min-height:32px;padding:4px 10px;font-size:12px;">حفظ كلمة المرور الجديدة</button>
+                                        </form>
+                                    </details>
+                                {% endif %}
                             </div>
                         </td>
                     </tr>

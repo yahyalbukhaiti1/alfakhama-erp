@@ -115,6 +115,41 @@ def manage_shops(request):
                 messages.success(request, f'تم حفظ المستخدم "{user.username}" في محل "{shop.name}" بصلاحية ({membership.get_role_display()}).')
                 return redirect('tenants:manage')
 
+        elif action == 'reset_user_password':
+            from django.contrib.auth.password_validation import validate_password
+            from django.core.exceptions import ValidationError as DjangoValidationError
+
+            User = get_user_model()
+            target_user = get_object_or_404(User, pk=request.POST.get('user_id'))
+            shop = get_object_or_404(Shop, pk=request.POST.get('shop_id'))
+            new_pw = request.POST.get('new_password') or ''
+            confirm_pw = request.POST.get('new_password_confirm') or ''
+            if not new_pw or new_pw != confirm_pw:
+                messages.error(request, 'كلمتا المرور غير متطابقتين.')
+                return redirect('tenants:manage')
+            try:
+                validate_password(new_pw, user=target_user)
+            except DjangoValidationError as exc:
+                messages.error(request, ' '.join(exc.messages))
+                return redirect('tenants:manage')
+            with transaction.atomic():
+                target_user.set_password(new_pw)
+                target_user.save(update_fields=['password'])
+                # Mark target user as requiring password change on next login (zero migration).
+                ShopAccessAudit.objects.create(
+                    shop=shop,
+                    user=target_user,
+                    action='admin_password_reset_required',
+                )
+                # Audit entry recording the platform admin action (never stores password/hash).
+                ShopAccessAudit.objects.create(
+                    shop=shop,
+                    user=request.user,
+                    action=f'password_reset_by_admin:uid={target_user.pk}',
+                )
+            messages.success(request, f'تم إعادة تعيين كلمة المرور للمستخدم "{target_user.username}" بنجاح، وسيُطلب منه تغييرها عند أول تسجيل دخول.')
+            return redirect('tenants:manage')
+
         elif action == 'suspend_shop':
             shop = get_object_or_404(Shop, pk=request.POST.get('shop_id'))
             with transaction.atomic():

@@ -94,6 +94,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
 
     'apps.tenants.middleware.ActiveShopMiddleware',
+    'apps.accounts.middleware.ForcePasswordChangeMiddleware',
 
     'django.contrib.messages.middleware.MessageMiddleware',
 
