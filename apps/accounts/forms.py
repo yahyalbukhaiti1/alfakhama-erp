@@ -76,3 +76,46 @@ class ShopOwnerSignupForm(forms.Form):
         elif password:
             validate_password(password)
         return cleaned
+
+
+class PasswordResetRequestForm(forms.Form):
+    email = forms.EmailField(
+        label='البريد الإلكتروني المسجل',
+        max_length=254,
+    )
+
+
+class PasswordResetVerifyForm(forms.Form):
+    email = forms.EmailField(
+        label='البريد الإلكتروني المسجل',
+        max_length=254,
+    )
+    code = forms.CharField(
+        label='رمز التحقق (6 أرقام)',
+        min_length=6,
+        max_length=6,
+    )
+    new_password = forms.CharField(
+        label='كلمة المرور الجديدة',
+        widget=forms.PasswordInput,
+    )
+    new_password_confirm = forms.CharField(
+        label='تأكيد كلمة المرور الجديدة',
+        widget=forms.PasswordInput,
+    )
+
+    def clean_code(self):
+        code = (self.cleaned_data.get('code') or '').strip()
+        if not code.isdigit() or len(code) != 6:
+            raise forms.ValidationError('أدخل رمز تحقق صحيح مكوّن من 6 أرقام.')
+        return code
+
+    def clean(self):
+        cleaned = super().clean()
+        p1 = cleaned.get('new_password')
+        p2 = cleaned.get('new_password_confirm')
+        if p1 and p2 and p1 != p2:
+            self.add_error('new_password_confirm', 'كلمتا المرور غير متطابقتين.')
+        elif p1:
+            validate_password(p1)
+        return cleaned
