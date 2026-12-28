@@ -152,3 +152,28 @@ class AccountAuthAndResetTests(TestCase):
         r = self.client.post(reverse('accounts:password_reset'), {'email': 'nobody@example.com'})
         self.assertEqual(r.status_code, 302)
         self.assertEqual(len(mail.outbox), 0)
+
+    def test_signup_creates_shop_and_logs_in_with_multiple_backends(self):
+        """Regression test: signup must pass explicit backend when multiple AUTHENTICATION_BACKENDS exist."""
+        from apps.tenants.models import ShopSubscription
+        r = self.client.post(
+            reverse('accounts:signup'),
+            {
+                'username': 'new_owner_test',
+                'email': 'newowner@example.com',
+                'password': 'NewOwnerPass123!',
+                'password_confirm': 'NewOwnerPass123!',
+                'shop_name': 'New Owner Mobile',
+                'phone': '777888999',
+                'address': 'Sanaa',
+                'currency': 'ريال',
+                'currency_code': 'YER',
+                'invoice_footer': 'شكراً لتعاملكم',
+            },
+        )
+        self.assertEqual(r.status_code, 302)
+        user = get_user_model().objects.get(username='new_owner_test')
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertTrue(Shop.objects.filter(name='New Owner Mobile').exists())
+        self.assertTrue(ShopSubscription.objects.filter(shop__name='New Owner Mobile', status=ShopSubscription.Status.TRIAL).exists())

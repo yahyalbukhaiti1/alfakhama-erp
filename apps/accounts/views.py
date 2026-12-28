@@ -84,7 +84,7 @@ def signup_view(request):
                 email=form.cleaned_data.get('email', ''),
             )
 
-        login(request, user)
+        login(request, user, backend='apps.accounts.backends.UsernameOrEmailBackend')
         select_active_shop(request, membership.pk)
         if granted_trial:
             messages.success(
