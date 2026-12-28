@@ -57,7 +57,7 @@ class ShopOwnerSignupForm(forms.Form):
     def clean_username(self):
         username = self.cleaned_data['username'].strip()
         User = get_user_model()
-        if User.objects.filter(username=username).exists():
+        if User.objects.filter(username__iexact=username).exists():
             raise forms.ValidationError('اسم المستخدم مستخدم بالفعل، اختر اسماً آخر.')
         return username
 

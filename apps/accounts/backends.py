@@ -12,15 +12,12 @@ class UsernameOrEmailBackend(ModelBackend):
         if not identifier or password is None:
             return None
 
-        user = (
-            UserModel.objects.filter(
-                Q(username__iexact=identifier) | Q(email__iexact=identifier)
-            )
-            .order_by('pk')
-            .first()
-        )
-        if user is None:
-            return None
-        if user.check_password(password) and self.user_can_authenticate(user):
-            return user
+        # Check all case-insensitive matches (username or email) so an earlier
+        # user sharing the same email/case-folded name does not block the real owner.
+        candidates = UserModel.objects.filter(
+            Q(username__iexact=identifier) | Q(email__iexact=identifier)
+        ).order_by('pk')
+        for user in candidates:
+            if user.check_password(password) and self.user_can_authenticate(user):
+                return user
         return None
