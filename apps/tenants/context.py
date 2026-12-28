@@ -33,9 +33,12 @@ def get_active_membership(request, *, required=True):
             .filter(pk=membership_id, user=user, is_active=True, shop__is_active=True)
             .first()
         )
+        # Never silently fall back when an explicit session membership ID is invalid or unauthorized.
+        if membership is None:
+            if required:
+                raise PermissionDenied('لا توجد عضوية نشطة لمحل محدد.')
+            return None
     if membership is None and user is not None and user.is_authenticated:
-        # A single active shop is unambiguous and can be selected on first login.
-        # Users with multiple shops still need to choose one explicitly.
         memberships = list(
             ShopMembership.objects
             .select_related('shop')

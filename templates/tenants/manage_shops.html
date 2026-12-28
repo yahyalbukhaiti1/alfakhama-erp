@@ -1,101 +1,217 @@
 {% extends "base.html" %}
-{% block title %}إدارة المحلات والمستخدمين | ويب ديزاين{% endblock %}
+{% block title %}لوحة مدير المنصة | ويب ديزاين{% endblock %}
 {% block content %}
 <section class="page-heading">
     <div>
-        <p class="eyebrow">النظام متعدد المحلات</p>
-        <h1>إدارة المحلات والمستخدمين</h1>
-        <p>أضف محلاً جديداً أو اربط مستخدماً بمحل بصلاحية محددة بكل سهولة.</p>
+        <p class="eyebrow">إدارة مركزية • Super Admin فقط</p>
+        <h1>لوحة مدير المنصة والاشتراكات</h1>
+        <p>تحكّم كامل بالمحلات، الاشتراكات (6 أشهر مجانية ثم $30 سنوياً)، المدفوعات اليدوية، وحالة المنصة.</p>
     </div>
     <a class="button button-quiet" href="{% url 'dashboard:home' %}">العودة للرئيسية</a>
 </section>
 
+<section class="stats-grid" aria-label="إحصائيات المنصة">
+    <article class="stat-card" style="--stat-color:#0f5745;"><span class="stat-label">إجمالي المحلات</span><strong class="stat-value">{{ stats.total }}</strong><small class="stat-note">كل المحلات المسجلة</small></article>
+    <article class="stat-card" style="--stat-color:#16735b;"><span class="stat-label">نشط / تجريبي</span><strong class="stat-value">{{ stats.active|add:stats.trial }}</strong><small class="stat-note">نشط ({{ stats.active }}) • تجريبي ({{ stats.trial }})</small></article>
+    <article class="stat-card" style="--stat-color:#c89f4e;"><span class="stat-label">منتهي / موقوف</span><strong class="stat-value">{{ stats.expired|add:stats.suspended }}</strong><small class="stat-note">منتهي ({{ stats.expired }}) • موقوف ({{ stats.suspended }})</small></article>
+    <article class="stat-card" style="--stat-color:#2c6f91;"><span class="stat-label">إيرادات الاشتراكات</span><strong class="stat-value">${{ total_revenue|floatformat:2 }}</strong><small class="stat-note">المدفوعات اليدوية المسجلة</small></article>
+</section>
+
+<section class="panel" style="margin-bottom:18px; border-color:{% if platform.maintenance_mode %}#9b2c2c{% else %}var(--line){% endif %};">
+    <div class="panel-heading">
+        <h2>حالة المنصة بالكامل</h2>
+        {% if platform.maintenance_mode %}
+            <span class="badge-soft" style="background:#fdf2f2;color:#9b2c2c;">متوقفة مؤقتاً للصيانة</span>
+        {% else %}
+            <span class="badge-soft">تعمل بشكل طبيعي</span>
+        {% endif %}
+    </div>
+    <form method="post" style="display:flex; flex-wrap:wrap; gap:10px; align-items:end;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="toggle_maintenance">
+        <div style="flex:1 1 260px;">
+            <label class="muted" style="display:block;margin-bottom:4px;">رسالة الصيانة (تظهر عند الإيقاف)</label>
+            <input type="text" name="maintenance_message" value="{{ platform.maintenance_message }}" style="width:100%;padding:9px 12px;">
+        </div>
+        <div style="flex:1 1 240px;">
+            <label class="muted" style="display:block;margin-bottom:4px;">بيانات التواصل للتجديد</label>
+            <input type="text" name="renewal_contact_info" value="{{ platform.renewal_contact_info }}" style="width:100%;padding:9px 12px;">
+        </div>
+        {% if platform.maintenance_mode %}
+            <input type="hidden" name="maintenance_mode" value="0">
+            <button type="submit" class="button button-primary">إعادة تشغيل المنصة</button>
+        {% else %}
+            <input type="hidden" name="maintenance_mode" value="1">
+            <button type="submit" class="button button-quiet" style="border-color:#ecc6c6;color:#9b2c2c;background:#fdf2f2;">إيقاف المنصة مؤقتاً</button>
+        {% endif %}
+    </form>
+</section>
+
+<section class="panel" style="margin-bottom:18px;">
+    <div class="panel-heading">
+        <h2>المحلات المسجلة ({{ rows|length }})</h2>
+        <form method="get" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <input type="search" name="q" value="{{ q }}" placeholder="بحث بالمحل أو المالك أو الهاتف" style="padding:7px 11px;min-width:210px;">
+            <select name="status" style="padding:7px 10px;">
+                <option value="">كل الحالات</option>
+                <option value="trial"{% if status_filter == 'trial' %} selected{% endif %}>تجريبي</option>
+                <option value="active"{% if status_filter == 'active' %} selected{% endif %}>نشط</option>
+                <option value="expired"{% if status_filter == 'expired' %} selected{% endif %}>منتهي</option>
+                <option value="suspended"{% if status_filter == 'suspended' %} selected{% endif %}>موقوف إدارياً</option>
+                <option value="unreviewed"{% if status_filter == 'unreviewed' %} selected{% endif %}>بانتظار مراجعة</option>
+            </select>
+            <select name="sort" style="padding:7px 10px;">
+                <option value="newest"{% if sort_by == 'newest' %} selected{% endif %}>الأحدث تسجيلاً</option>
+                <option value="ending_soon"{% if sort_by == 'ending_soon' %} selected{% endif %}>الأقرب انتهاءً</option>
+            </select>
+            <button type="submit" class="button button-quiet" style="min-height:36px;">تطبيق</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>المحل</th>
+                    <th>المالك / الهاتف</th>
+                    <th>تاريخ التسجيل</th>
+                    <th>الاشتراك (بداية ← نهاية)</th>
+                    <th>الحالة</th>
+                    <th>إدارة الاشتراك</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                    <tr>
+                        <td><strong>{{ r.shop.name }}</strong><br><small class="muted">{{ r.shop.slug }}</small></td>
+                        <td>{{ r.owner.username|default:"—" }}<br><small class="muted" dir="ltr">{{ r.phone|default:"—" }}</small></td>
+                        <td class="muted">{{ r.shop.created_at|date:"Y-m-d" }}</td>
+                        <td>
+                            {% if r.sub %}
+                                {{ r.sub.starts_at|date:"Y-m-d" }} ← <strong>{{ r.sub.ends_at|date:"Y-m-d" }}</strong><br>
+                                <small class="muted">متبقي {{ r.sub.days_remaining }} يوم • ${{ r.sub.annual_price_usd|floatformat:2 }}/سنة</small>
+                            {% else %}
+                                <span class="muted">بدون اشتراك مسجّل (محل حالي)</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if r.status == 'active' %}
+                                <span class="badge-soft">نشط</span>
+                            {% elif r.status == 'trial' %}
+                                <span class="badge-soft badge-alt">تجريبي</span>
+                            {% elif r.status == 'suspended' %}
+                                <span class="badge-soft" style="background:#fdf2f2;color:#9b2c2c;">موقوف إدارياً</span>
+                            {% elif r.status == 'expired' %}
+                                <span class="badge-soft" style="background:#fff3e0;color:#9a5b13;">منتهي</span>
+                            {% else %}
+                                <span class="badge-soft badge-alt">بانتظار مراجعة</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                                <form method="post" style="display:inline-flex; gap:4px; align-items:center;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="renew_subscription">
+                                    <input type="hidden" name="shop_id" value="{{ r.shop.pk }}">
+                                    <input type="number" step="0.01" name="amount_usd" value="{% if r.sub %}{{ r.sub.annual_price_usd }}{% else %}30.00{% endif %}" style="width:74px;padding:4px 6px;" title="المبلغ USD">
+                                    <input type="number" name="months" value="12" min="1" style="width:54px;padding:4px 6px;" title="الأشهر">
+                                    <select name="payment_method" style="padding:4px 6px;">
+                                        {% for val, label in payment_methods %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+                                    </select>
+                                    <button type="submit" class="button button-primary" style="min-height:32px;padding:4px 9px;font-size:12px;">تجديد</button>
+                                </form>
+                                <form method="post" style="display:inline-flex; gap:4px; align-items:center;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="extend_subscription">
+                                    <input type="hidden" name="shop_id" value="{{ r.shop.pk }}">
+                                    <input type="number" name="days" value="30" min="1" style="width:58px;padding:4px 6px;" title="أيام مجانية">
+                                    <button type="submit" class="button button-quiet" style="min-height:32px;padding:4px 8px;font-size:12px;">+ أيام</button>
+                                </form>
+                                {% if r.status == 'suspended' %}
+                                    <form method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="reactivate_shop">
+                                        <input type="hidden" name="shop_id" value="{{ r.shop.pk }}">
+                                        <button type="submit" class="button button-quiet" style="min-height:32px;padding:4px 8px;font-size:12px;">تفعيل</button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="suspend_shop">
+                                        <input type="hidden" name="shop_id" value="{{ r.shop.pk }}">
+                                        <button type="submit" class="button button-quiet" style="min-height:32px;padding:4px 8px;font-size:12px;color:#9b2c2c;border-color:#ecc6c6;">إيقاف</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="empty-note">لا توجد محلات مطابقة للبحث.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="dashboard-grid" style="margin-bottom:18px;">
+    <div class="panel">
+        <div class="panel-heading"><h2>سجل المدفوعات والتجديدات</h2><span class="badge-soft">${{ total_revenue|floatformat:2 }}</span></div>
+        {% if payments %}
+            <div class="table-wrap">
+                <table class="data-table" style="min-width:440px;">
+                    <thead><tr><th>المحل</th><th>المبلغ</th><th>الفترة</th><th>الطريقة</th><th>التاريخ</th></tr></thead>
+                    <tbody>
+                        {% for p in payments %}
+                            <tr>
+                                <td><strong>{{ p.shop.name }}</strong></td>
+                                <td>${{ p.amount_usd|floatformat:2 }}</td>
+                                <td class="muted">{{ p.period_start|date:"Y-m-d" }} ← {{ p.period_end|date:"Y-m-d" }}</td>
+                                <td><span class="badge-soft badge-alt">{{ p.get_payment_method_display }}</span></td>
+                                <td class="muted">{{ p.payment_date|date:"Y-m-d" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-note">لا توجد مدفوعات تجديد مسجلة بعد.</p>
+        {% endif %}
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading"><h2>سجل التدقيق</h2><span class="muted">آخر 25 حدثاً</span></div>
+        <ul class="list-clean">
+            {% for a in audits %}
+                <li><span><strong>{{ a.shop.name }}</strong> — {{ a.action }}<br><small>{{ a.user.username }}</small></span><small>{{ a.created_at|date:"Y-m-d H:i" }}</small></li>
+            {% empty %}
+                <li><span class="muted">لا توجد أحداث مسجلة بعد.</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
 <section class="dashboard-grid">
     <div class="panel">
-        <div class="panel-heading">
-            <h2>إضافة محل جديد</h2>
-            <span class="badge-soft">جديد</span>
-        </div>
+        <div class="panel-heading"><h2>إضافة محل جديد (يدوياً)</h2></div>
         <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="create_shop">
             {% for field in shop_form %}
-                <div class="form-row">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
-                    {{ field.errors }}
-                </div>
+                <div class="form-row"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
             {% endfor %}
             <button type="submit" class="button button-primary">+ إنشاء المحل</button>
         </form>
     </div>
-
     <div class="panel">
-        <div class="panel-heading">
-            <h2>إضافة / ربط مستخدم بمحل</h2>
-            <span class="badge-soft badge-alt">صلاحيات</span>
-        </div>
+        <div class="panel-heading"><h2>إضافة / ربط مستخدم بمحل</h2></div>
         <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="add_member">
             {% for field in member_form %}
-                <div class="form-row">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
-                    {{ field.errors }}
-                </div>
+                <div class="form-row"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
             {% endfor %}
             <button type="submit" class="button button-primary">حفظ المستخدم في المحل</button>
         </form>
     </div>
-</section>
-
-<section class="panel panel-spaced">
-    <div class="panel-heading">
-        <h2>المحلات المسجلة ({{ shops|length }})</h2>
-        <span class="muted">كل محل معزول تماماً ببياناته وحساباته</span>
-    </div>
-    {% if shops %}
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>اسم المحل</th>
-                        <th>المعرّف (Slug)</th>
-                        <th>العملة</th>
-                        <th>الحالة</th>
-                        <th>المستخدمون والصلاحيات</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for shop in shops %}
-                        <tr>
-                            <td><strong>{{ shop.name }}</strong></td>
-                            <td class="muted">{{ shop.slug }}</td>
-                            <td>{% if shop.settings %}{{ shop.settings.currency }} ({{ shop.settings.currency_code }}){% else %}—{% endif %}</td>
-                            <td>
-                                {% if shop.is_active %}
-                                    <span class="badge-soft">نشط</span>
-                                {% else %}
-                                    <span class="badge-soft badge-alt">موقوف</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% for m in shop.memberships.all %}
-                                    <span class="badge-soft" style="margin:2px;">{{ m.user.username }} • {{ m.get_role_display }}</span>
-                                {% empty %}
-                                    <span class="muted">لا يوجد مستخدمون</span>
-                                {% endfor %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <p class="empty-note">لا توجد محلات مسجلة بعد.</p>
-    {% endif %}
 </section>
 {% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{% if is_suspended %}المحل موقوف إدارياً{% else %}انتهى الاشتراك{% endif %} | ويب ديزاين{% endblock %}
+{% block page_class %}page-auth{% endblock %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card">
+        <span class="auth-mark" aria-hidden="true">و</span>
+        {% if is_suspended %}
+            <p class="eyebrow">إيقاف إداري</p>
+            <h1>تم إيقاف المحل مؤقتاً</h1>
+            <p class="intro">متجر <strong>{{ shop.name }}</strong> موقوف حالياً من قبل إدارة المنصة. جميع بياناتكم والفواتير محفوظة بالكامل.</p>
+        {% else %}
+            <p class="eyebrow">انتهاء الاشتراك</p>
+            <h1>انتهت صلاحية الاشتراك</h1>
+            <p class="intro">
+                انتهى اشتراك متجر <strong>{{ shop.name }}</strong>
+                {% if subscription.ends_at %}بتاريخ <strong>{{ subscription.ends_at|date:"Y-m-d" }}</strong>{% endif %}.
+                جميع بياناتكم والفواتير محفوظة بالكامل، وسيعود المتجر للعمل فوراً بعد التجديد.
+            </p>
+            <div class="message">
+                <strong>قيمة التجديد السنوي:</strong> ${{ subscription.annual_price_usd|default:30|floatformat:2 }}
+            </div>
+        {% endif %}
+        <div class="message" style="margin-top:10px;">
+            {{ platform.renewal_contact_info|default:"للتجديد وتفعيل الاشتراك تواصل عبر واتساب أو الهاتف: 772922525" }}
+        </div>
+        <form method="post" action="{% url 'accounts:logout' %}" style="margin-top:14px;">
+            {% csrf_token %}
+            <button type="submit" class="button button-quiet" style="width:100%;">تسجيل الخروج</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}المنصة متوقفة مؤقتاً | ويب ديزاين{% endblock %}
+{% block page_class %}page-auth{% endblock %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card">
+        <span class="auth-mark" aria-hidden="true">و</span>
+        <p class="eyebrow">صيانة مؤقتة</p>
+        <h1>المنصة متوقفة مؤقتاً</h1>
+        <p class="intro">{{ platform.maintenance_message|default:"المنصة متوقفة مؤقتاً للصيانة والتحديث. جميع بياناتكم محفوظة بأمان." }}</p>
+        <div class="message">
+            {{ platform.renewal_contact_info|default:"للتواصل: 772922525" }}
+        </div>
+        <p class="auth-note">جميع الفواتير والبيانات والمخزون محفوظة بالكامل ولا يوجد أي فقد للبيانات.</p>
+    </div>
+</section>
+{% endblock %}

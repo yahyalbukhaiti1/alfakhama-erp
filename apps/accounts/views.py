@@ -9,6 +9,7 @@ from django.utils.text import slugify
 
 from apps.tenants.context import select_active_shop
 from apps.tenants.models import Shop, ShopMembership, ShopSettings
+from apps.tenants.subscriptions import create_initial_subscription_for_signup
 from .forms import ShopOwnerSignupForm
 
 
@@ -32,10 +33,13 @@ def signup_view(request):
             slug = f'{base_slug}-{uuid.uuid4().hex[:6]}'
 
         with transaction.atomic():
+            # Strictly enforce non-privileged normal user account on public signup.
             user = User.objects.create_user(
                 username=form.cleaned_data['username'],
                 email=form.cleaned_data.get('email', ''),
                 password=form.cleaned_data['password'],
+                is_staff=False,
+                is_superuser=False,
             )
             shop = Shop.objects.create(
                 name=shop_name,
@@ -58,10 +62,26 @@ def signup_view(request):
                 role=ShopMembership.Role.OWNER,
                 is_active=True,
             )
+            subscription, granted_trial = create_initial_subscription_for_signup(
+                shop,
+                user,
+                shop_name=shop_name,
+                phone=form.cleaned_data.get('phone', ''),
+                email=form.cleaned_data.get('email', ''),
+            )
 
         login(request, user)
         select_active_shop(request, membership.pk)
-        messages.success(request, f'مرحباً بك! تم إنشاء حسابك ومتجرك "{shop.name}" بنجاح.')
+        if granted_trial:
+            messages.success(
+                request,
+                f'مرحباً بك! تم إنشاء حسابك ومتجرك "{shop.name}" مع فترة تجريبية مجانية لمدة 6 أشهر تقويمية.',
+            )
+        else:
+            messages.warning(
+                request,
+                f'تم إنشاء متجرك "{shop.name}" لكن لم تُمنح فترة تجريبية مجانية جديدة لتطابق بيانات سجل سابق. تواصل مع إدارة المنصة للتفعيل.',
+            )
         return redirect('dashboard:home')
 
     return render(request, 'accounts/signup.html', {'form': form})
